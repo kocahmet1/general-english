@@ -7,7 +7,7 @@ import type {
   IeltsWordLimit,
 } from '../types/ieltsListening';
 
-// Four original IELTS-format listening tests (4 parts, 40 questions each),
+// Five original IELTS-format listening tests (4 parts, 40 questions each),
 // written for a student moving from band 4.5–5 towards 6.5.
 //
 // They follow the real exam's format (question types, rubrics, announcer,
@@ -22,7 +22,9 @@ import type {
 // Test 3 is a step closer to the real exam again (a distractor in almost every
 // question, every multiple-choice option mentioned, slightly faster speech);
 // Test 4 is the closest to a real paper (map, "Choose TWO", three speakers in
-// Part 3, NO MORE THAN TWO WORDS, the fastest speech).
+// Part 3, NO MORE THAN TWO WORDS, the fastest speech); Test 5 adds another
+// upper-intermediate full paper (table, map labelling, "Choose TWO", box
+// flow-chart and a lecture with heavy paraphrase and distractors).
 //
 // Every evidence quote is copied word for word from its script line and every
 // typed answer appears in the script; tests/ielts-listening-content.test.mjs
@@ -77,6 +79,12 @@ const VOICE = {
   maya: { voice: 'af_heart', speed: 0.88 },
   owen: { voice: 'am_puck', speed: 0.86, tempo: 0.94 },
   holt: { voice: 'af_bella', speed: 0.94 },
+  oliver: { voice: 'bm_george', speed: 0.9 },
+  tessa: { voice: 'af_aoede', speed: 0.88 },
+  fiona: { voice: 'bf_emma', speed: 0.84, tempo: 0.94 },
+  priya: { voice: 'af_sarah', speed: 0.86, tempo: 0.94 },
+  callum: { voice: 'bm_fable', speed: 0.86, tempo: 0.94 },
+  vance: { voice: 'am_michael', speed: 0.9 },
 } as const;
 
 /* ═══════════════════════════════════ TEST 1 ═══════════════════════════════════ */
@@ -2240,4 +2248,538 @@ const test4: IeltsListeningTest = {
   ],
 };
 
-export const ieltsListeningTests: IeltsListeningTest[] = [test1, test2, test3, test4];
+/* ═══════════════════════════════════ TEST 5 ═══════════════════════════════════ */
+// Another Orta–İleri full paper covering form + table completion in Part 1,
+// MCQ + "Choose TWO" + map labelling in Part 2, MCQ + box flow-chart in Part 3,
+// and an academic lecture with heavy paraphrase in Part 4.
+
+const test5: IeltsListeningTest = {
+  id: 'ielts-listening-practice-5',
+  title: 'IELTS Listening Practice Test 5',
+  level: 'Orta–İleri',
+  difficulty: 'hard',
+  description: 'Sanat merkezinde oda kiralama, bir botanik bahçesi gezisi (harita), çatı tarımı projesi ve tuzun tarihi. Bol çeldiricili, tablo, harita ve akış şemalı tam sınav pratiği.',
+  parts: [
+    /* ───────────── Part 1 ───────────── */
+    {
+      number: 1,
+      context: 'You will hear a woman telephoning a local arts centre to ask about hiring a room for a party.',
+      speakers: [
+        { id: 'oliver', name: 'Oliver', role: 'Arts centre coordinator', gender: 'male', accent: 'british', ...VOICE.oliver },
+        { id: 'tessa', name: 'Tessa', role: 'Caller', gender: 'female', accent: 'american', ...VOICE.tessa },
+      ],
+      script: [
+        L('p1-l1', 'oliver', 'Good afternoon, Riverside Arts Centre, Oliver speaking. How can I help you?'),
+        L('p1-l2', 'tessa', "Hello. I'm organising a retirement party for my aunt, and I'd like to ask about hiring one of your rooms."),
+        L('p1-l3', 'oliver', "I'd be happy to help with that. Let me take a few details first so I can check availability. Could I have your name, please?"),
+        L('p1-l4', 'tessa', "Yes, it's Tessa Bramwell."),
+        L('p1-l5', 'oliver', 'Could you spell your surname for me, please?'),
+        L('p1-l6', 'tessa', "Of course. That's B-R-A-M-W-E-L-L."),
+        L('p1-l7', 'oliver', 'Thank you, Ms Bramwell. And which date were you thinking of?'),
+        L('p1-l8', 'tessa', "Well, we first thought about Saturday the 11th of October, because that's her actual birthday. But my brother's away that weekend, so we've moved it to Saturday the 18th of October instead."),
+        L('p1-l9', 'oliver', 'Saturday the 18th of October. Let me check the diary. Yes, we have space that evening. Roughly how many guests are you expecting?'),
+        L('p1-l10', 'tessa', "We're inviting 80 people altogether, mostly colleagues and family, though a few live abroad, so we expect about 65 to actually come."),
+        L('p1-l11', 'oliver', 'Right, in that case the Willow Room would be a bit tight, as it only holds 50. Our Cedar Room holds up to 90 and overlooks the river, so that would suit you much better.'),
+        L('p1-l12', 'tessa', "The Cedar Room sounds lovely. Let's go with that one."),
+        L('p1-l13', 'oliver', 'Great. What time would you like the party to start?'),
+        L('p1-l14', 'tessa', "We were hoping for 7 o'clock, if possible."),
+        L('p1-l15', 'oliver', "There's a painting class in there until 6.30, and our staff need an hour to clear up and set out your tables, so the earliest we can let guests in is 7.30."),
+        L('p1-l16', 'tessa', "7.30 is completely fine, actually. That'll give everyone time to get there."),
+        L('p1-l17', 'oliver', 'Will you need any extra equipment? We have a projector for slideshows, and a microphone for speeches.'),
+        L('p1-l18', 'tessa', "We won't bother with a slideshow, so we don't need the projector, but a microphone would definitely be useful."),
+        L('p1-l19', 'oliver', "No problem, I'll add a microphone to the booking."),
+        BREAK(7, 10),
+        L('p1-l20', 'tessa', 'Could you tell me how much the room costs to hire?'),
+        L('p1-l21', 'oliver', "Sure. On Monday to Thursday evenings it's £180, which includes tables, chairs and the small kitchen next door. For Friday and Saturday evenings, it's £240."),
+        L('p1-l22', 'tessa', "£240 is reasonable. And what about refreshments? Do you offer catering?"),
+        L('p1-l23', 'oliver', 'You can either bring your own food or use our café. Our hot buffet costs extra, but our standard refreshment package includes tea, coffee and a selection of cold sandwiches.'),
+        L('p1-l24', 'tessa', 'The standard package sounds ideal. Is there parking nearby for our guests?'),
+        L('p1-l25', 'oliver', "Normally guests park right outside the front entrance, but we're resurfacing that area in October. Instead, there's a free car park behind the centre, right next to the bridge, with space for 30 cars."),
+        L('p1-l26', 'tessa', "That's really helpful to know; I'll put that on the invitations. How do I confirm the booking?"),
+        L('p1-l27', 'oliver', 'We ask for a small deposit within 5 days to hold the date, and then the rest of the money is due 14 days before the party. If you have to cancel at least two weeks ahead, we refund the deposit in full.'),
+        L('p1-l28', 'tessa', "Five days to pay the deposit. Lovely. I'll send that over tomorrow. Thanks so much for your help."),
+        L('p1-l29', 'oliver', "You're very welcome. Have a great afternoon."),
+      ],
+      questionGroups: [
+        {
+          id: 't5-g1',
+          type: 'gap_fill',
+          layout: 'form',
+          instructions: 'Complete the form below.\nWrite ONE WORD AND/OR A NUMBER for each answer.',
+          title: 'Riverside Arts Centre – Room booking enquiry',
+          wordLimit: ONE_WORD_AND_OR_NUMBER,
+          tip: 'Her soruda önce bir ilk fikir ya da uygun olmayan seçenek söylenir, ardından asıl karar gelir ("we first thought…, so we\'ve moved it", "inviting 80…, expect about 65"). Harf harf söylenen soyadında çift harfe ("double L") dikkat edin.',
+          blocks: [
+            { kind: 'field', label: 'Event:', value: 'Retirement party', example: true },
+            { kind: 'field', label: 'Name:', value: 'Tessa {{1}}' },
+            { kind: 'field', label: 'Date requested:', value: 'Saturday {{2}} October' },
+            { kind: 'field', label: 'Expected guests:', value: 'about {{3}}' },
+            { kind: 'field', label: 'Room chosen:', value: 'the {{4}} Room' },
+            { kind: 'field', label: 'Start time:', value: '{{5}} pm' },
+            { kind: 'field', label: 'Extra equipment:', value: 'a {{6}}' },
+          ],
+          questions: [
+            {
+              number: 1,
+              answer: text('Bramwell'),
+              evidence: [ev('p1-l6', "That's B-R-A-M-W-E-L-L.")],
+              explanation: "Tessa soyadını harf harf veriyor: B-R-A-M-W-E-L-L. Sondaki 'double L' (iki L) yazımına dikkat edin; tek L yanlış sayılır.",
+            },
+            {
+              number: 2,
+              answer: text('18th', '18', 'eighteenth'),
+              evidence: [ev('p1-l8', "so we've moved it to Saturday the 18th of October instead.")],
+              explanation: "Önce 11 Ekim'i düşünmüşler ama Tessa'nın kardeşi o hafta sonu şehir dışında olduğu için 18 Ekim'e almışlar. 11th çeldirici.",
+            },
+            {
+              number: 3,
+              answer: text('65', 'sixty-five'),
+              evidence: [ev('p1-l10', 'so we expect about 65 to actually come.')],
+              explanation: "Toplam 80 kişi davet ediliyor, ama bazıları yurt dışında yaşadığı için gerçekten gelmesi beklenen sayı yaklaşık 65. Form 'Expected guests' sorduğu için 80 çeldirici.",
+            },
+            {
+              number: 4,
+              answer: text('Cedar'),
+              evidence: [ev('p1-l12', 'The Cedar Room sounds lovely.')],
+              explanation: "Willow Room sadece 50 kişilik olduğu için dar geliyor (çeldirici). 90 kişilik Cedar Room seçiliyor. Formda 'the ___ Room' yazdığı için yalnızca Cedar yazılır.",
+            },
+            {
+              number: 5,
+              answer: text('7.30', '7.30 pm', '7.30pm', '19.30'),
+              evidence: [ev('p1-l16', '7.30 is completely fine, actually.')],
+              explanation: "Tessa 7.00 istiyor ama 6.30'a kadar resim dersi var ve hazırlık bir saat sürüyor; en erken 7.30'da başlayabiliyorlar. 7.00 ve 6.30 çeldirici.",
+            },
+            {
+              number: 6,
+              answer: text('microphone'),
+              evidence: [ev('p1-l18', 'but a microphone would definitely be useful.')],
+              explanation: "Slayt gösterisi yapmayacakları için projektöre gerek yok (çeldirici), konuşmalar için mikrofon istiyorlar: 'a microphone'.",
+            },
+          ],
+        },
+        {
+          id: 't5-g2',
+          type: 'gap_fill',
+          layout: 'table',
+          instructions: 'Complete the table below.\nWrite ONE WORD AND/OR A NUMBER for each answer.',
+          title: 'Booking details and costs',
+          wordLimit: ONE_WORD_AND_OR_NUMBER,
+          tip: 'Tabloda satır başlıklarını (Room hire, Refreshments, Parking, Deposit) dinlerken işaret olarak kullanın. Hafta içi/hafta sonu ücretlerini ve depozito/kalan ödeme sürelerini birbirine karıştırmayın.',
+          table: {
+            columns: ['Item', 'Details', 'Cost / Condition'],
+            rows: [
+              ['Room hire', 'Includes tables, chairs and kitchen', '£{{7}} (weekend rate)'],
+              ['Refreshments', 'Hot drinks and cold {{8}}', 'Included in standard package'],
+              ['Parking', 'Free behind the centre, near the {{9}}', 'Space for 30 cars'],
+              ['Deposit', 'Must be paid within {{10}} days', 'Refunded if cancelled 2 weeks ahead'],
+            ],
+          },
+          questions: [
+            {
+              number: 7,
+              answer: text('240'),
+              evidence: [ev('p1-l21', "For Friday and Saturday evenings, it's £240.")],
+              explanation: "Pazartesi–Perşembe akşamları £180 (çeldirici), ama parti Cumartesi akşamı olduğu için hafta sonu tarifesi geçerli: £240.",
+            },
+            {
+              number: 8,
+              answer: text('sandwiches'),
+              evidence: [ev('p1-l23', 'includes tea, coffee and a selection of cold sandwiches.')],
+              explanation: "Sıcak büfe ek ücrete tabi (çeldirici). Standart ikram paketinde çay, kahve ve soğuk sandviçler var. Çoğul 'sandwiches' yazılmalı.",
+            },
+            {
+              number: 9,
+              answer: text('bridge'),
+              evidence: [ev('p1-l25', "there's a free car park behind the centre, right next to the bridge")],
+              explanation: "Ön girişteki park alanı Ekim'de yenileneceği için kapalı ('front entrance' çeldirici). Ücretsiz otopark merkezin arkasında, köprünün hemen yanında: 'bridge'.",
+            },
+            {
+              number: 10,
+              answer: text('5', 'five'),
+              evidence: [ev('p1-l27', 'We ask for a small deposit within 5 days to hold the date')],
+              explanation: "Depozito tarihi tutmak için 5 gün içinde ödenmeli. Kalan tutar partiden 14 gün önce ödeniyor; '14' çeldirici.",
+            },
+          ],
+        },
+      ],
+    },
+
+    /* ───────────── Part 2 ───────────── */
+    {
+      number: 2,
+      context: 'You will hear the head gardener of a botanical garden welcoming a group of visitors.',
+      speakers: [
+        { id: 'fiona', name: 'Fiona Brooks', role: 'Head gardener', gender: 'female', accent: 'british', ...VOICE.fiona },
+      ],
+      script: [
+        L('p2-l1', 'fiona', "Good morning, everyone, and welcome to Hillside Botanical Gardens. I'm Fiona Brooks, the head gardener here. Before you head off to explore, I'd like to tell you what's new this season, mention a couple of temporary closures, and help you get your bearings on the map."),
+        L('p2-l2', 'fiona', "First, do make time for our Victorian glasshouse. Some visitors notice how fresh the white ironwork looks, though in fact it was repainted three years ago. Last summer we tried staying open until nine on Friday evenings, but we aren't running late openings this year. What really is new is our desert plants collection, which opened in the south wing this spring, with more than sixty kinds of cactus and agave."),
+        L('p2-l3', 'fiona', "We also have two free guided walks today, at 11.30 and 2.30. Both walks last 45 minutes and follow the main paths. Visitors sometimes ask about the private nursery greenhouse, which is usually closed to the public, but we only open that on Sunday tours, not today. Even so, I'd really recommend the 11.30 walk, because today it's being led by Dr Patel, one of our plant scientists, so it's a rare chance to ask an expert about our rarest trees."),
+        L('p2-l4', 'fiona', "When you're ready for a break, our Orchard café serves homemade soup and hot lunches right through until 2.30, and cakes all afternoon. You can pay by cash or card. One small tip: if you show your printed guide booklet at the counter, you'll get ten percent off your bill."),
+        L('p2-l5', 'fiona', "Before we look at the map, I'm sorry to say two parts of the garden are closed for maintenance today. The children's play area had its annual safety check yesterday and is completely open, and the main picnic lawn was freshly cut this morning, so feel free to use both. The gift shop is also open as usual. However, our wooden footbridge over the stream is closed while carpenters replace several planks damaged by winter floods. And the sculpture trail is also closed today while electricians install new path lights."),
+        L('p2-l6', 'fiona', "Right, please unfold your garden map so I can point out five places you won't want to miss. We're standing just inside the Main Gate, right beside the Ticket Office."),
+        BREAK(16, 20),
+        L('p2-l7', 'fiona', "First, as you leave the Ticket Office, walk north along the central path towards the Fountain in the middle of the garden. Just before you reach the Fountain, look to your left and you'll see the Rose terrace. Over two hundred rose bushes are in bloom right now. Don't wander off into the far south-west corner, as that's just our compost area."),
+        L('p2-l8', 'fiona', "From the Fountain, take the cross path heading west towards the Pond. Just before you reach the water, on the south side of the Pond where it gets the most sun, is our Herb garden. We grow culinary herbs and old medicinal plants there, and you're welcome to gently rub the leaves to smell them."),
+        L('p2-l9', 'fiona', "Now go back to the Fountain and follow the central path straight north to the very top of the map, between the Pond and the Glasshouse, and you'll come to our Japanese maple grove. It's the quietest part of the garden, with wooden benches in the shade."),
+        L('p2-l10', 'fiona', "Next, head east from the Fountain towards the Stream and the closed footbridge. Directly opposite the Glasshouse, on the south side of the path, is our new Seed library, where visitors can borrow rare vegetable seeds to grow at home. Because the footbridge is closed today, please don't try to cross the stream to the meadow on the far east side."),
+        L('p2-l11', 'fiona', "Finally, when you walk back south towards the Main Gate, on the east side of the central path, directly opposite the Ticket Office, is the Orchard café, set among our oldest apple trees. Enjoy your visit!"),
+      ],
+      questionGroups: [
+        {
+          id: 't5-g3',
+          type: 'mcq_single',
+          instructions: 'Choose the correct letter, A, B or C.',
+          tip: 'Her üç seçenek de konuşmada geçiyor. Zaman ifadelerine dikkat edin: üç yıl önce olanlar ya da geçen yaz yapılanlar ("three years ago", "last summer", "only on Sunday") bu yıl/bugün için doğru cevap değildir.',
+          questions: [
+            {
+              number: 11,
+              prompt: "What is new about the garden's glasshouse this year?",
+              options: abc('It has recently been repainted.', 'It holds a new collection of desert plants.', 'It stays open later in the evening.'),
+              answer: choice('B'),
+              evidence: [ev('p2-l2', 'What really is new is our desert plants collection, which opened in the south wing this spring')],
+              explanation: "Demirler üç yıl önce boyanmış (A yanlış). Akşam geç açılış geçen yaz denenmiş ama bu yıl yapılmıyor (C yanlış). Bu bahar açılan yeni şey çöl bitkileri koleksiyonu (B).",
+            },
+            {
+              number: 12,
+              prompt: 'Why does Fiona recommend joining the 11.30 walk?',
+              options: abc('It is led by a plant scientist.', 'It visits an area normally closed to visitors.', 'It is shorter than the afternoon walk.'),
+              answer: choice('A'),
+              evidence: [ev('p2-l3', "because today it's being led by Dr Patel, one of our plant scientists")],
+              explanation: "İki yürüyüş de 45 dakika sürüyor (C yanlış). Normalde kapalı olan fidanlık serası yalnızca Pazar turlarında açılıyor, bugün değil (B yanlış). 11.30 yürüyüşünü önerme nedeni bir bitki bilimcisi olan Dr Patel'in rehberlik etmesi (A).",
+            },
+            {
+              number: 13,
+              prompt: 'What does Fiona tell visitors about the garden café?',
+              options: abc('It only accepts card payments.', 'It stops serving hot meals at midday.', 'It gives a discount to visitors with a guide booklet.'),
+              answer: choice('C'),
+              evidence: [ev('p2-l4', "if you show your printed guide booklet at the counter, you'll get ten percent off your bill")],
+              explanation: "Nakit ve kart geçerli (A yanlış). Sıcak yemekler 14.30'a kadar servis ediliyor (B yanlış). Basılı rehber kitapçığını gösterenlere %10 indirim yapılıyor (C).",
+            },
+          ],
+        },
+        {
+          id: 't5-g4',
+          type: 'mcq_multi',
+          instructions: 'Choose TWO letters, A–E.',
+          prompt: 'Which TWO areas of the garden are closed for maintenance today?',
+          tip: 'Beş yerin beşi de geçer; üçünün açık olduğu söylenir ("completely open", "feel free to use", "open as usual"). "However" sözcüğünden sonra kapalı olan iki yeri yakalayın.',
+          options: [
+            { key: 'A', text: "the children's play area" },
+            { key: 'B', text: 'the wooden footbridge' },
+            { key: 'C', text: 'the gift shop' },
+            { key: 'D', text: 'the sculpture trail' },
+            { key: 'E', text: 'the main picnic lawn' },
+          ],
+          answerKeys: ['B', 'D'],
+          evidence: [
+            ev('p2-l5', 'our wooden footbridge over the stream is closed while carpenters replace several planks'),
+            ev('p2-l5', 'the sculpture trail is also closed today while electricians install new path lights'),
+          ],
+          explanation: "Bakım nedeniyle kapalı olan iki yer ahşap yaya köprüsü (B) ve heykel parkuru (D). Çocuk oyun alanı, piknik çimi ve hediyelik eşya dükkânı açık (A, C, E yanlış).",
+          questions: [{ number: 14 }, { number: 15 }],
+        },
+        {
+          id: 't5-g5',
+          type: 'matching',
+          variant: 'map',
+          instructions: 'Label the map below.\nWrite the correct letter, A–H, next to Questions 16–20.',
+          title: 'Hillside Botanical Gardens',
+          tip: 'Önce haritadaki sabit noktaları bulun: Main Gate, Ticket Office, Fountain, Pond, Glasshouse ve Stream. Fiona merkezdeki çeşmeyi (Fountain) referans noktası olarak kullanıyor; pusula yönlerini (north, south, east, west) haritada takip edin. Sekiz harften üçü kullanılmayacak.',
+          figure: { src: 'ielts-listening/t5-botanical-garden-map.svg', alt: 'Hillside Botanical Gardens haritası: altta Main Gate ve solda Ticket Office, ortada Fountain, sol üstte Pond, sağ üstte Glasshouse, sağ kenarda Stream ve Footbridge; A–H harfli yerler.', width: 640, height: 470 },
+          options: lettersUpTo('H'),
+          questions: [
+            {
+              number: 16,
+              prompt: 'Rose terrace',
+              answer: choice('B'),
+              evidence: [ev('p2-l7', "Just before you reach the Fountain, look to your left and you'll see the Rose terrace.")],
+              explanation: "Bilet gişesinden kuzeye doğru orta patikadan yürüyüp çeşmeye ulaşmadan hemen önce solda: B. Uzak güneybatı köşesi (C) kompost alanı olarak çeldirici.",
+            },
+            {
+              number: 17,
+              prompt: 'Herb garden',
+              answer: choice('D'),
+              evidence: [ev('p2-l8', 'on the south side of the Pond where it gets the most sun, is our Herb garden')],
+              explanation: "Çeşmeden batıya gidip gölete (Pond) varmadan hemen önce, göletin güney kıyısında: D.",
+            },
+            {
+              number: 18,
+              prompt: 'Japanese maple grove',
+              answer: choice('E'),
+              evidence: [ev('p2-l9', "straight north to the very top of the map, between the Pond and the Glasshouse, and you'll come to our Japanese maple grove")],
+              explanation: "Orta patikadan dümdüz kuzeye, haritanın en üstüne, göletle sera (Glasshouse) arasına gidince: E.",
+            },
+            {
+              number: 19,
+              prompt: 'Seed library',
+              answer: choice('G'),
+              evidence: [ev('p2-l10', 'Directly opposite the Glasshouse, on the south side of the path, is our new Seed library')],
+              explanation: "Çeşmeden doğuya doğru giderken, seranın tam karşısında, patikanın güney tarafında: G. Derenin öbür yakasındaki F ve H köprü kapalı olduğu için geçilmiyor.",
+            },
+            {
+              number: 20,
+              prompt: 'Orchard café',
+              answer: choice('A'),
+              evidence: [ev('p2-l11', 'on the east side of the central path, directly opposite the Ticket Office, is the Orchard café')],
+              explanation: "Ana kapıya doğru güneye dönerken orta patikanın doğusunda, bilet gişesinin tam karşısında: A.",
+            },
+          ],
+        },
+      ],
+    },
+
+    /* ───────────── Part 3 ───────────── */
+    {
+      number: 3,
+      context: 'You will hear two geography students, Priya and Callum, talking about a research project on rooftop farming in cities.',
+      speakers: [
+        { id: 'priya', name: 'Priya', role: 'Student', gender: 'female', accent: 'american', ...VOICE.priya },
+        { id: 'callum', name: 'Callum', role: 'Student', gender: 'male', accent: 'british', ...VOICE.callum },
+      ],
+      script: [
+        L('p3-l1', 'priya', "Callum, our presentation on urban rooftop farming is in two weeks. Let's review what we've got so far, starting with our introduction."),
+        L('p3-l2', 'callum', "Good idea. People always ask how we ended up choosing rooftop farms. Our tutor originally suggested indoor vertical farms, remember? And I assumed there'd be loads of published local data on rooftops, though there was surprisingly little. In the end, it was really my summer job delivering supplies to that restaurant's rooftop garden that gave us the idea."),
+        L('p3-l3', 'priya', "Right, we should mention that briefly. Then I'll talk about my visit to the Grand Hotel's rooftop garden last week."),
+        L('p3-l4', 'callum', 'How did that go? Did anything catch you off guard?'),
+        L('p3-l5', 'priya', "Well, I expected a tiny team, and sure enough, just one full-time gardener looks after it. The hotel manager was also honest that it doesn't really save the kitchen much money—it's mainly to attract guests and cut food miles. What really amazed me was how much weight the roof could safely hold once engineers had checked it. The raised soil beds were almost a metre deep!"),
+        L('p3-l6', 'callum', "That is impressive. From the articles I've read, people assume getting council permission is the main barrier, yet most city councils actively encourage green roofs nowadays. And rainwater tanks solve most of the summer watering issue. The real headache is the wind up there. High above the street, gusts dry the soil out rapidly and snap tall plants."),
+        L('p3-l7', 'priya', "Let's definitely include a slide on wind. Now, what about our survey results? I was a bit worried that some of our questions sounded too technical."),
+        L('p3-l8', 'callum', 'I thought so at first, too, but our pilot test showed everyone understood them fine. And focusing only on the city centre was deliberate, so we can defend that.'),
+        L('p3-l9', 'priya', "True. What does bother me is who actually answered. Over sixty residents completed it, which is great, but only four commercial building owners sent it back."),
+        L('p3-l10', 'callum', "You're right. Getting only four building owners to reply really isn't enough. We'll have to admit that's the main weakness of our survey."),
+        L('p3-l11', 'priya', "So, before we start writing the final report, what should we do next? We already compared our figures with the Toronto study last week, and the other commercial farm outside the city is too far away to visit before Friday."),
+        L('p3-l12', 'callum', "Well, I emailed Dr Alvarez in the engineering department, and she agreed to let us interview her on Thursday about roof load limits. That'll fill the exact gap in our data."),
+        L('p3-l13', 'priya', "Brilliant. Let's prepare our questions for Thursday."),
+        BREAK(26, 30),
+        L('p3-l14', 'priya', "Let's also check our diagram showing the steps for turning a flat city roof into a working farm. Step one is getting a structural engineer to test the roof strength, and sorting out any building permits at the same time."),
+        L('p3-l15', 'callum', "Right. Once that's approved, the first physical job is repairing the roof and laying a fresh sheet of waterproofing so no damp leaks into the rooms underneath."),
+        L('p3-l16', 'priya', "And straight on top of that? They lay down a lightweight plastic mat underneath the beds to improve drainage whenever there's heavy rain, otherwise water pools and makes the roof dangerously heavy."),
+        L('p3-l17', 'callum', "Got it. Next comes filling the raised beds. Ordinary garden earth is far too heavy, isn't it?"),
+        L('p3-l18', 'priya', 'Exactly—ordinary garden earth is far too heavy, so they mix volcanic pellets with compost instead. That stays light and feeds the plants.'),
+        L('p3-l19', 'callum', 'Then before planting vegetables, do they put up shade cloths?'),
+        L('p3-l20', 'priya', "Actually, most vegetables need full sun, so they skip shade altogether. Instead, they plant tough low hedges right around the roof edges to block the wind."),
+        L('p3-l21', 'callum', "Ah, of course—that links back to what I found about wind damage! And what's the final step for keeping everything watered without wasting time?"),
+        L('p3-l22', 'priya', 'They put small moisture sensors into the beds, which switch the drip pipes on automatically whenever the soil gets dry.'),
+        L('p3-l23', 'callum', 'That diagram is going to look really clear. Let me tidy up the slides tonight.'),
+      ],
+      questionGroups: [
+        {
+          id: 't5-g6',
+          type: 'mcq_single',
+          instructions: 'Choose the correct letter, A, B or C.',
+          tip: 'İki öğrencinin başlangıçtaki tahminleriyle gerçekte olanları ayırın ("I expected…, what really amazed me", "people assume…, the real headache is"). İkisinin hemfikir olduğu noktada ("You\'re right") doğru seçenek gelir.',
+          questions: [
+            {
+              number: 21,
+              prompt: 'Why did Priya and Callum choose rooftop farming as their project topic?',
+              options: abc('Their tutor recommended it to them.', 'There was plenty of local data available.', 'Callum had visited a rooftop farm during a summer job.'),
+              answer: choice('C'),
+              evidence: [ev('p3-l2', "it was really my summer job delivering supplies to that restaurant's rooftop garden that gave us the idea")],
+              explanation: "Hocaları kapalı dikey tarımı önermiş (A yanlış). Yerel veri sanılandan çok azmış (B yanlış). Fikir, Callum'un yaz işinde bir restoranın çatı bahçesine malzeme götürmesinden doğmuş (C).",
+            },
+            {
+              number: 22,
+              prompt: 'What surprised Priya most about the hotel rooftop garden she visited?',
+              options: abc('how much weight the roof could safely hold', 'how few staff were needed to run it', 'how much money it saved the hotel kitchen'),
+              answer: choice('A'),
+              evidence: [ev('p3-l5', 'What really amazed me was how much weight the roof could safely hold once engineers had checked it.')],
+              explanation: "Küçük bir ekip zaten bekliyormuş (B yanlış); otel müdürü mutfağa pek para kazandırmadığını söylemiş (C yanlış). Priya'yı asıl şaşırtan çatının güvenle taşıyabildiği ağırlık olmuş (A).",
+            },
+            {
+              number: 23,
+              prompt: 'According to Callum, what is the biggest practical challenge for rooftop farmers?',
+              options: abc('getting permission from local councils', 'dealing with strong winds high above the street', 'finding enough water during dry summers'),
+              answer: choice('B'),
+              evidence: [ev('p3-l6', 'The real headache is the wind up there.')],
+              explanation: "Belediyeler yeşil çatıları artık destekliyor (A yanlış); yağmur suyu depoları sulama sorununu büyük ölçüde çözüyor (C yanlış). Callum'a göre asıl dert yüksekteki şiddetli rüzgâr (B).",
+            },
+            {
+              number: 24,
+              prompt: 'What do both students agree is a weakness in their current survey?',
+              options: abc('Too few building owners have replied to it.', 'Some of the questions are too technical.', 'It only covers one area of the city.'),
+              answer: choice('A'),
+              evidence: [ev('p3-l10', "Getting only four building owners to reply really isn't enough.")],
+              explanation: "Pilot test soruların anlaşıldığını göstermiş (B yanlış); sadece şehir merkezine odaklanmak bilinçli bir seçimmiş (C yanlış). İkisi de sadece dört bina sahibinin yanıt vermesinin yetersiz olduğu konusunda hemfikir (A).",
+            },
+            {
+              number: 25,
+              prompt: 'What will the students do next before writing their report?',
+              options: abc('visit a second commercial rooftop farm', 'compare their results with a study from Toronto', 'interview an engineer at the university'),
+              answer: choice('C'),
+              evidence: [ev('p3-l12', 'she agreed to let us interview her on Thursday about roof load limits.')],
+              explanation: "Toronto çalışmasıyla karşılaştırmayı geçen hafta yapmışlar (B yanlış); şehir dışındaki diğer çiftlik çok uzak (A yanlış). Perşembe günü mühendislik bölümünden Dr Alvarez ile röportaj yapacaklar (C).",
+            },
+          ],
+        },
+        {
+          id: 't5-g7',
+          type: 'gap_fill',
+          layout: 'flowchart',
+          instructions: 'Complete the flow-chart below.\nChoose FIVE answers from the box and write the correct letter, A–G, next to Questions 26–30.',
+          title: 'Setting up a rooftop garden',
+          tip: 'Akış şeması konuşmayla aynı sırayla ilerler. Kutudaki tüm kelimeler konuşmada geçebilir ("permits" ilk adımda zaten hallediliyor, "shade" reddediliyor). Her boşlukta hangi aşamanın anlatıldığına odaklanın.',
+          boxOptions: [
+            { key: 'A', text: 'drainage' },
+            { key: 'B', text: 'compost' },
+            { key: 'C', text: 'permits' },
+            { key: 'D', text: 'hedges' },
+            { key: 'E', text: 'waterproofing' },
+            { key: 'F', text: 'sensors' },
+            { key: 'G', text: 'shade' },
+          ],
+          blocks: [
+            { kind: 'step', text: 'Have a structural engineer check the roof strength.' },
+            { kind: 'step', text: 'Repair the roof surface and install a new layer of {{26}}.' },
+            { kind: 'step', text: 'Add a lightweight plastic mat to improve {{27}} during heavy rain.' },
+            { kind: 'step', text: 'Fill raised beds with volcanic pellets mixed with {{28}}.' },
+            { kind: 'step', text: 'Plant low {{29}} around the edges to shelter crops from the wind.' },
+            { kind: 'step', text: 'Place moisture {{30}} in the beds to control automatic watering.' },
+          ],
+          questions: [
+            {
+              number: 26,
+              answer: choice('E'),
+              evidence: [ev('p3-l15', 'repairing the roof and laying a fresh sheet of waterproofing')],
+              explanation: "İlk fiziksel iş çatıyı onarmak ve alt katlara nem sızmaması için yeni bir su yalıtımı tabakası sermek: 'waterproofing' (E). 'Permits' (C) daha önceki izin aşamasında geçiyor.",
+            },
+            {
+              number: 27,
+              answer: choice('A'),
+              evidence: [ev('p3-l16', "a lightweight plastic mat underneath the beds to improve drainage whenever there's heavy rain")],
+              explanation: "Şiddetli yağmurda su birikip çatıyı ağırlaştırmasın diye drenajı artıran hafif plastik tabaka seriliyor: 'drainage' (A).",
+            },
+            {
+              number: 28,
+              answer: choice('B'),
+              evidence: [ev('p3-l18', 'so they mix volcanic pellets with compost instead')],
+              explanation: "Normal bahçe toprağı çok ağır olduğu için volkanik tanecikler kompostla karıştırılıyor: 'compost' (B).",
+            },
+            {
+              number: 29,
+              answer: choice('D'),
+              evidence: [ev('p3-l20', 'they plant tough low hedges right around the roof edges to block the wind')],
+              explanation: "Callum gölgelik bez ('shade', G) soruyor ama Priya sebzelerin tam güneş istediğini söyleyip bunu eliyor. Rüzgârı kesmek için çatı kenarlarına alçak çit bitkileri dikiliyor: 'hedges' (D).",
+            },
+            {
+              number: 30,
+              answer: choice('F'),
+              evidence: [ev('p3-l22', 'They put small moisture sensors into the beds, which switch the drip pipes on automatically')],
+              explanation: "Toprak kuruyunca damla sulamayı otomatik başlatan nem sensörleri yerleştiriliyor: 'sensors' (F).",
+            },
+          ],
+        },
+      ],
+    },
+
+    /* ───────────── Part 4 ───────────── */
+    {
+      number: 4,
+      context: 'You will hear part of a lecture about the history and uses of salt.',
+      speakers: [
+        { id: 'vance', name: 'Dr Robert Vance', role: 'Lecturer', gender: 'male', accent: 'american', ...VOICE.vance },
+      ],
+      script: [
+        L('p4-l1', 'vance', "Good morning, everyone. Today we're looking at a mineral so cheap and ordinary that we barely notice it on the kitchen table, yet for thousands of years it shaped trade routes, built cities and even sparked revolutions: common salt."),
+        L('p4-l2', 'vance', "Let's begin with early production and why salt mattered so much. Inland communities mined rock salt from deep underground, while in coastal regions people collected it by trapping seawater in shallow pools and waiting for the sun to make the water evaporate. Why go to all that trouble? Because before refrigeration existed, salting meat and fish in the autumn was the only reliable way to keep food safe through the winter. Salt didn't just improve flavour; it kept whole populations alive."),
+        L('p4-l3', 'vance', "Because salt was both essential and hard to transport, it quickly became a source of wealth. Towns that controlled salt springs or mines grew rich, and several European cities—including Salzburg in Austria—literally take their name from salt. In parts of ancient China, small cakes of pressed salt were stamped and used in place of coins to buy everyday goods."),
+        L('p4-l4', 'vance', "You may have heard the story that Roman soldiers were paid directly in salt. Most historians now doubt that; soldiers were paid in silver, though they may have received a small allowance to buy salt. Yet the connection with salt did give English the word salary, from the Latin word for salt. Further south, salt powered one of the world's great trade networks: for centuries, caravans of thousands of camels carried heavy slabs of rock salt south across the Sahara Desert, trading them in West Africa for gold and cloth."),
+        L('p4-l5', 'vance', "Governments soon realised that taxing a substance everyone needed was an easy way to raise money. In France, an intensely unpopular salt tax called the gabelle helped fuel anger before the French Revolution; French families were legally required to buy a fixed amount of heavily taxed salt every year, whether they needed it or not. More than a century later, in 1930, Mahatma Gandhi led a famous march of nearly four hundred kilometres to the sea, where he picked up natural salt from the shore to challenge the British salt monopoly in India."),
+        L('p4-l6', 'vance', "Turning to the modern world, salt is no longer scarce, and most people assume its main use is still cooking. In fact, less than ten per cent of the salt produced today ends up in our food. The largest share goes into industrial chemistry, helping to manufacture glass, soap and plastics. Another enormous use is road safety: millions of tonnes are spread on highways every year in cold countries to melt ice and keep traffic moving after snowstorms."),
+        L('p4-l7', 'vance', "That convenience, however, carries an environmental cost. Road salt damages roadside trees, and when rain washes road salt off the tarmac, it drains into nearby rivers, damaging freshwater plants and wildlife. Several cities are now testing alternatives, from sand mixtures to leftover liquid from sugar-beet processing, in an effort to keep winter roads safe without turning local water salty."),
+        L('p4-l8', 'vance', "Next week, we'll examine another everyday commodity that reshaped global trade: black pepper."),
+      ],
+      questionGroups: [
+        {
+          id: 't5-g8',
+          type: 'gap_fill',
+          layout: 'notes',
+          instructions: 'Complete the notes below.\nWrite ONE WORD ONLY for each answer.',
+          title: 'The history and uses of salt',
+          wordLimit: ONE_WORD_ONLY,
+          tip: 'Part 4 tek parça ve arasız ilerler; okuma süresinde tüm alt başlıkları ve boşlukların önündeki/sonundaki kelimeleri inceleyin. Ders sık sık farklı ifadeler kullanır ("used instead of" ↔ "used in place of", "pollute local ___" ↔ "drains into nearby rivers") ve hemen yakında çeldiriciler verir ("in the autumn", "in silver", "roadside trees").',
+          blocks: [
+            { kind: 'heading', text: 'Early production and preservation' },
+            { kind: 'bullet', text: 'in coastal areas, people trapped seawater in shallow pools and let it {{31}}' },
+            { kind: 'bullet', text: 'salting made it possible to store meat and fish through the {{32}}' },
+            { kind: 'heading', text: 'Trade, wealth and language' },
+            { kind: 'bullet', text: 'in ancient China, cakes of salt were used instead of {{33}}' },
+            { kind: 'bullet', text: 'the English word {{34}} comes from the Latin word for salt' },
+            { kind: 'bullet', text: 'caravans of {{35}} carried slabs of rock salt across the Sahara Desert' },
+            { kind: 'heading', text: 'Salt taxes and politics' },
+            { kind: 'bullet', text: 'in France, families had to buy a fixed {{36}} of taxed salt each year' },
+            { kind: 'bullet', text: 'in 1930, Gandhi led a protest {{37}} to the coast in India' },
+            { kind: 'heading', text: 'Modern uses and environmental impact' },
+            { kind: 'bullet', text: 'less than 10% of modern salt production is used in {{38}}' },
+            { kind: 'bullet', text: 'huge quantities are spread on roads in cold countries to melt {{39}}' },
+            { kind: 'bullet', text: 'run-off from salted roads drains into local {{40}} and harms freshwater life' },
+          ],
+          questions: [
+            {
+              number: 31,
+              answer: text('evaporate'),
+              evidence: [ev('p4-l2', 'waiting for the sun to make the water evaporate')],
+              explanation: "Kıyı bölgelerinde deniz suyu sığ havuzlarda bekletilip güneşin suyu buharlaştırması bekleniyordu: 'let it evaporate'. Boşluktan önce 'let it' geldiği için yalın fiil gerekir.",
+            },
+            {
+              number: 32,
+              answer: text('winter'),
+              evidence: [ev('p4-l2', 'to keep food safe through the winter')],
+              explanation: "Et ve balık sonbaharda tuzlanıyordu ('in the autumn' çeldirici), ama amaç yiyeceği kış boyunca bozulmadan saklamaktı: 'through the winter'.",
+            },
+            {
+              number: 33,
+              answer: text('coins'),
+              evidence: [ev('p4-l3', 'used in place of coins to buy everyday goods')],
+              explanation: "Eski Çin'de damgalanmış tuz kalıpları madeni paralar yerine kullanılıyordu: 'instead of' = 'in place of'. Çoğul 'coins' yazılmalı.",
+            },
+            {
+              number: 34,
+              answer: text('salary'),
+              evidence: [ev('p4-l4', 'did give English the word salary, from the Latin word for salt')],
+              explanation: "Roma askerlerinin doğrudan tuzla ödendiği söylentisi şüpheli ('silver' çeldirici), ama tuzla olan bağlantı İngilizceye 'salary' (maaş) sözcüğünü vermiş.",
+            },
+            {
+              number: 35,
+              answer: text('camels'),
+              evidence: [ev('p4-l4', 'caravans of thousands of camels carried heavy slabs of rock salt south across the Sahara Desert')],
+              explanation: "Sahra Çölü'nden kaya tuzu bloklarını taşıyan binlerce develik kervanlar: 'caravans of camels'. Altın ve kumaş (gold, cloth) karşılığında takas edilen mallar; çeldirici.",
+            },
+            {
+              number: 36,
+              answer: text('amount'),
+              evidence: [ev('p4-l5', 'legally required to buy a fixed amount of heavily taxed salt every year')],
+              explanation: "Fransız aileler ihtiyaçları olsun olmasın her yıl sabit bir miktarda vergili tuz almak zorundaydı: 'a fixed amount'.",
+            },
+            {
+              number: 37,
+              answer: text('march'),
+              evidence: [ev('p4-l5', 'Mahatma Gandhi led a famous march of nearly four hundred kilometres to the sea')],
+              explanation: "1930'da Gandhi deniz kıyısına yaklaşık 400 kilometrelik ünlü protesto yürüyüşüne öncülük etti: 'a famous march'.",
+            },
+            {
+              number: 38,
+              answer: text('food'),
+              evidence: [ev('p4-l6', 'less than ten per cent of the salt produced today ends up in our food.')],
+              explanation: "Çoğu kişi tuzun hâlâ en çok yemekte kullanıldığını sanıyor ('cooking' çeldirici), ama bugün üretilen tuzun %10'undan azı yiyeceklerde kullanılıyor: 'ends up in our food'.",
+            },
+            {
+              number: 39,
+              answer: text('ice'),
+              evidence: [ev('p4-l6', 'spread on highways every year in cold countries to melt ice')],
+              explanation: "Soğuk ülkelerde yollara buzu eritmek için milyonlarca ton tuz serpilir: 'to melt ice'. 'Snowstorms' fırtınadan bahsederken geçiyor; eritilen şey buz.",
+            },
+            {
+              number: 40,
+              answer: text('rivers'),
+              evidence: [ev('p4-l7', 'it drains into nearby rivers, damaging freshwater plants and wildlife')],
+              explanation: "Yağmur yol tuzunu asfalttan yıkayıp yakındaki nehirlere taşıyor ('nearby rivers' = 'local rivers'). Yol kenarındaki ağaçlar (trees) da zarar görüyor ama boşluk suyun aktığı yeri soruyor; çoğul 'rivers' yazılmalı.",
+            },
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+export const ieltsListeningTests: IeltsListeningTest[] = [test1, test2, test3, test4, test5];

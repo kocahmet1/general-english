@@ -1491,5 +1491,219 @@ Many people also believe that laughter is good for our health. Some studies have
       }
     ],
     createdAt: new Date('2026-11-08')
+  },
+  {
+    id: 'ielts_8',
+    title: 'Buildings That Cool Themselves',
+    topic: 'Architecture & Environment',
+    difficulty: 'Upper Intermediate',
+    format: 'ielts',
+    labelParagraphs: true,
+    wordCount: 693,
+    estimatedTime: 20,
+    passage: `Modern cities increasingly rely on mechanical air conditioning to keep offices and apartments comfortable. As summers grow hotter, cooling accounts for a rising share of electricity demand, and in some hot cities it can use more than half of all power on peak afternoons. Yet air conditioners create an awkward trap: they cool the inside of a building by pumping heat straight out into the street, making the surrounding city even warmer. Worse still, many modern towers are wrapped in huge sheets of glass, which trap solar heat like a greenhouse. Although mechanical cooling will remain necessary in extreme heat, architects are now looking back at older designs that kept people comfortable long before electricity existed.
+
+One of the oldest examples comes from the desert city of Yazd in central Iran, where summer temperatures regularly pass forty degrees Celsius. For more than a thousand years, builders there have topped houses with tall chimneys known as windcatchers, or badgirs. These towers catch cooler breezes moving several metres above the dusty streets and guide the air down into living rooms below. In some houses, the incoming air passes over a small underground pool or water channel, cooling it further through evaporation before it circulates. When the wind drops at night, the tower works in reverse, drawing warm indoor air upwards and out through the roof.
+
+Across the Mediterranean, North Africa and South Asia, builders used several other passive techniques that worked together rather than relying on a single device. Thick walls made of stone or mud brick absorbed heat slowly during the day, keeping interiors cool until evening, and then released that warmth after sunset when desert air turned chilly. Narrow, winding streets shaded neighbouring houses from direct sunlight, while central courtyards acted as pockets of cool air sheltered by trees and balconies. Even the colour of buildings mattered: whitewashed walls reflected sunlight away instead of soaking it up, a simple practice that modern researchers have found can lower surface temperatures by several degrees.
+
+Passive cooling is not limited to historic homes. One of the best-known modern examples is the Eastgate Centre, an office and shopping complex opened in 1996 in Harare, Zimbabwe. Its architect, Mick Pearce, studied the tall earthen mounds built by African termites. Contrary to popular belief, termites do not live inside the mound itself; they farm a fungus underground that needs a steady temperature to survive, and the mound acts as a lung, using tiny vents to draw in cool air and release warm air. Inspired by this, Pearce designed Eastgate with a concrete structure that absorbs heat during the day and releases it at night as cool air is drawn through hollow floors by low-energy fans. The building uses roughly ten per cent of the energy of a similar air-conditioned office block, saving its owners millions of dollars.
+
+It would be unrealistic, however, to imagine that passive cooling can replace air conditioning everywhere. Most traditional designs rely on a large drop in temperature between day and night, or on dry air that allows water to evaporate easily. In coastal cities that remain hot and humid after dark, such as Singapore or Mumbai, opening windows at night brings little relief, and thick walls cannot cool down properly. Retrofitting older glass skyscrapers is also expensive and technically difficult. For these reasons, many engineers argue that the real future lies in hybrid buildings, which use shade, natural airflow and reflective surfaces to do most of the work, switching on mechanical cooling only during the hottest weeks of the year.
+
+In my view, the biggest obstacle to cooler, lower-energy buildings is not a lack of technology, but a habit of design. For decades, architects and developers treated glass towers as a universal symbol of wealth and progress, building almost identical offices in chilly northern capitals and scorching desert cities alike. That one-size-fits-all approach made sense only when energy seemed cheap and unlimited. Today, designing a building that responds to its local climate is no longer a nostalgic luxury; it is a practical necessity. If cities combine ancient passive principles with modern materials and smart controls, they can stay liveable without overloading the power grid.`,
+    questionGroups: [
+      {
+        id: 'headings',
+        instructions:
+          'The passage has six paragraphs, A–F. Choose the correct heading for paragraphs B–F from the list of headings below. There are more headings than paragraphs, so you will not use them all.',
+        tip: 'Önce her paragrafın ilk ve son cümlelerine bakıp paragrafın bütün olarak ne anlattığını özetleyin. Metindeki tek bir kelimeyi tekrar eden başlıklar genelde çeldiricidir.',
+        optionsTitle: 'List of Headings',
+        example: { prompt: 'Paragraph A', answer: 'iv' },
+        options: [
+          { letter: 'i', text: 'Why passive design cannot solve every climate problem' },
+          { letter: 'ii', text: 'Learning from insects to cool a modern building' },
+          { letter: 'iii', text: 'Why glass towers are cheaper to build than stone houses' },
+          { letter: 'iv', text: 'A modern habit that makes cities even hotter' },
+          { letter: 'v', text: 'Changing how architects think about local climates' },
+          { letter: 'vi', text: 'How a single tower directs air into desert homes' },
+          { letter: 'vii', text: 'Everyday building choices that worked together in hot regions' },
+          { letter: 'viii', text: 'The failure of traditional courtyards in modern cities' }
+        ]
+      },
+      {
+        id: 'notes',
+        instructions:
+          'Complete the notes below. Choose NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer.',
+        tip: 'Notlar metindeki sırayı takip eder. Her boşluğa ne tür bir kelime (isim, sayı, sıfat+isim) gerektiğini önce tahmin edin ve kelimeleri metinden aynen alın; iki kelime sınırını aşmayın.',
+        maxWords: 2,
+        allowNumber: true,
+        summaryTitle: 'Examples of passive cooling',
+        summary: [
+          'Yazd, Iran – windcatchers direct cooler air into homes; in some houses it passes over an underground [[6]] or water channel',
+          'Traditional hot-climate towns – thick walls of stone or [[7]] absorb heat during the day and release it at night',
+          'Whitewashed walls reflect sunlight and can lower [[8]] by several degrees',
+          'Eastgate Centre, Harare (opened in [[9]]) – inspired by African termite mounds that keep an underground [[10]] at a steady temperature'
+        ].join('\n')
+      },
+      {
+        id: 'ynng',
+        instructions:
+          'Do the following statements agree with the claims of the writer in the passage? Choose YES if the statement agrees with the claims of the writer, NO if the statement contradicts the claims of the writer, or NOT GIVEN if it is impossible to say what the writer thinks about this.',
+        tip: 'Bu sorular yazarın görüş ve iddialarını yoklar. "In my view", "it would be unrealistic", "no longer a nostalgic luxury" gibi ifadelere dikkat edin. Metinde geçmeyen bir öneri ya da yasak varsa NOT GIVEN seçin.',
+      }
+    ],
+    questions: [
+      {
+        id: 1,
+        groupId: 'headings',
+        questionText: 'Paragraph B',
+        questionType: 'matching_headings',
+        options: [],
+        correctAnswer: 'vi',
+        evidence: 'These towers catch cooler breezes moving several metres above the dusty streets and guide the air down into living rooms below.',
+        explanation: 'Paragraph B explains how windcatchers (tall chimney-like towers) in the desert city of Yazd direct cooler breezes into homes and pull warm air out at night.'
+      },
+      {
+        id: 2,
+        groupId: 'headings',
+        questionText: 'Paragraph C',
+        questionType: 'matching_headings',
+        options: [],
+        correctAnswer: 'vii',
+        evidence: 'builders used several other passive techniques that worked together rather than relying on a single device',
+        explanation: 'Paragraph C describes how thick walls, narrow streets, courtyards and whitewashed walls worked together in hot regions. Heading viii is a distractor because courtyards are presented as effective, not failures.'
+      },
+      {
+        id: 3,
+        groupId: 'headings',
+        questionText: 'Paragraph D',
+        questionType: 'matching_headings',
+        options: [],
+        correctAnswer: 'ii',
+        evidence: 'Its architect, Mick Pearce, studied the tall earthen mounds built by African termites.',
+        explanation: 'Paragraph D describes the modern Eastgate Centre in Harare, whose cooling design was inspired by African termites (insects).'
+      },
+      {
+        id: 4,
+        groupId: 'headings',
+        questionText: 'Paragraph E',
+        questionType: 'matching_headings',
+        options: [],
+        correctAnswer: 'i',
+        evidence: 'It would be unrealistic, however, to imagine that passive cooling can replace air conditioning everywhere.',
+        explanation: 'Paragraph E explains the limits of passive cooling in hot, humid coastal cities and older skyscrapers, showing why it cannot solve every climate problem on its own.'
+      },
+      {
+        id: 5,
+        groupId: 'headings',
+        questionText: 'Paragraph F',
+        questionType: 'matching_headings',
+        options: [],
+        correctAnswer: 'v',
+        evidence: 'Today, designing a building that responds to its local climate is no longer a nostalgic luxury; it is a practical necessity.',
+        explanation: 'Paragraph F argues that architects and developers need to give up the habit of building identical glass towers everywhere and design for local climates instead.'
+      },
+      {
+        id: 6,
+        groupId: 'notes',
+        questionText: 'In some houses in Yazd, incoming air passes over an underground ________ or water channel.',
+        questionType: 'note_completion',
+        answerFormat: 'text',
+        options: [],
+        correctAnswer: 'pool',
+        evidence: 'the incoming air passes over a small underground pool or water channel',
+        explanation: 'Paragraph B: "the incoming air passes over a small underground pool or water channel". Since "underground" is already in the note, the missing noun is "pool".'
+      },
+      {
+        id: 7,
+        groupId: 'notes',
+        questionText: 'Traditional hot-climate towns used thick walls of stone or ________.',
+        questionType: 'note_completion',
+        answerFormat: 'text',
+        options: [],
+        correctAnswer: 'mud brick',
+        evidence: 'Thick walls made of stone or mud brick absorbed heat slowly during the day',
+        explanation: 'Paragraph C: "Thick walls made of stone or mud brick absorbed heat slowly during the day". "Mud brick" fits the two-word limit.'
+      },
+      {
+        id: 8,
+        groupId: 'notes',
+        questionText: 'Whitewashed walls reflect sunlight and can lower ________ by several degrees.',
+        questionType: 'note_completion',
+        answerFormat: 'text',
+        options: [],
+        correctAnswer: 'surface temperatures',
+        evidence: 'whitewashed walls reflected sunlight away instead of soaking it up, a simple practice that modern researchers have found can lower surface temperatures by several degrees',
+        explanation: 'Paragraph C: whitewashed walls "can lower surface temperatures by several degrees". Both words are needed for the full meaning, and the answer must be plural ("temperatures").'
+      },
+      {
+        id: 9,
+        groupId: 'notes',
+        questionText: 'The Eastgate Centre in Harare opened in ________.',
+        questionType: 'note_completion',
+        answerFormat: 'text',
+        options: [],
+        correctAnswer: '1996',
+        evidence: 'an office and shopping complex opened in 1996 in Harare, Zimbabwe',
+        explanation: 'Paragraph D states that the Eastgate Centre "opened in 1996 in Harare, Zimbabwe".'
+      },
+      {
+        id: 10,
+        groupId: 'notes',
+        questionText: 'Termites build mounds that keep an underground ________ at a steady temperature.',
+        questionType: 'note_completion',
+        answerFormat: 'text',
+        options: [],
+        correctAnswer: 'fungus',
+        evidence: 'they farm a fungus underground that needs a steady temperature to survive',
+        explanation: 'Paragraph D: termites "farm a fungus underground that needs a steady temperature to survive".'
+      },
+      {
+        id: 11,
+        groupId: 'ynng',
+        questionText: 'In extreme heat, buildings will still require some mechanical cooling.',
+        questionType: 'yes_no_not_given',
+        answerFormat: 'ynng',
+        options: [],
+        correctAnswer: 'YES',
+        evidence: 'Although mechanical cooling will remain necessary in extreme heat',
+        explanation: 'YES. Paragraph A clearly states that "mechanical cooling will remain necessary in extreme heat". "Remain necessary" = "will still require".'
+      },
+      {
+        id: 12,
+        groupId: 'ynng',
+        questionText: 'Traditional passive designs work just as well in humid coastal cities as they do in dry areas.',
+        questionType: 'yes_no_not_given',
+        answerFormat: 'ynng',
+        options: [],
+        correctAnswer: 'NO',
+        evidence: 'In coastal cities that remain hot and humid after dark, such as Singapore or Mumbai, opening windows at night brings little relief, and thick walls cannot cool down properly.',
+        explanation: 'NO. Paragraph E explains that traditional designs rely on dry air or cool nights, whereas in hot, humid coastal cities they bring little relief and thick walls cannot cool down properly.'
+      },
+      {
+        id: 13,
+        groupId: 'ynng',
+        questionText: 'Governments should pass laws to ban glass office towers in desert cities.',
+        questionType: 'yes_no_not_given',
+        answerFormat: 'ynng',
+        options: [],
+        correctAnswer: 'NOT GIVEN',
+        evidence: 'architects and developers treated glass towers as a universal symbol of wealth and progress, building almost identical offices in chilly northern capitals and scorching desert cities alike',
+        explanation: 'NOT GIVEN. Paragraph F criticises building identical glass towers in desert cities, but the writer never mentions governments passing laws or banning them.'
+      },
+      {
+        id: 14,
+        groupId: 'ynng',
+        questionText: 'Established design habits are a greater barrier to low-energy buildings than a shortage of technology.',
+        questionType: 'yes_no_not_given',
+        answerFormat: 'ynng',
+        options: [],
+        correctAnswer: 'YES',
+        evidence: 'In my view, the biggest obstacle to cooler, lower-energy buildings is not a lack of technology, but a habit of design.',
+        explanation: 'YES. Paragraph F: "In my view, the biggest obstacle to cooler, lower-energy buildings is not a lack of technology, but a habit of design." "Obstacle" = "barrier", and "lack of technology" = "shortage of technology".'
+      }
+    ],
+    createdAt: new Date('2026-11-30')
   }
 ];

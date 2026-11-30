@@ -2769,5 +2769,625 @@ export const ieltsListeningAudio: Record<string, Record<number, IeltsPartAudio>>
         }
       ]
     }
+  },
+  "ielts-listening-practice-5": {
+    "1": {
+      "src": "audio/ielts/ielts-listening-practice-5-part1.mp3",
+      "duration": 337.767,
+      "cues": [
+        {
+          "id": "ann-1",
+          "kind": "announcer",
+          "start": 0,
+          "end": 12.755
+        },
+        {
+          "id": "pause-1",
+          "kind": "pause",
+          "start": 12.755,
+          "end": 42.755
+        },
+        {
+          "id": "ann-2",
+          "kind": "announcer",
+          "start": 42.755,
+          "end": 47.198
+        },
+        {
+          "id": "p1-l1",
+          "kind": "line",
+          "start": 47.198,
+          "end": 53.056
+        },
+        {
+          "id": "p1-l2",
+          "kind": "line",
+          "start": 53.056,
+          "end": 60.356
+        },
+        {
+          "id": "p1-l3",
+          "kind": "line",
+          "start": 60.356,
+          "end": 69.017
+        },
+        {
+          "id": "p1-l4",
+          "kind": "line",
+          "start": 69.017,
+          "end": 71.145
+        },
+        {
+          "id": "p1-l5",
+          "kind": "line",
+          "start": 71.145,
+          "end": 74.27
+        },
+        {
+          "id": "p1-l6",
+          "kind": "line",
+          "start": 74.27,
+          "end": 78.163
+        },
+        {
+          "id": "p1-l7",
+          "kind": "line",
+          "start": 78.163,
+          "end": 82.949
+        },
+        {
+          "id": "p1-l8",
+          "kind": "line",
+          "start": 82.949,
+          "end": 95.258
+        },
+        {
+          "id": "p1-l9",
+          "kind": "line",
+          "start": 95.258,
+          "end": 104.533
+        },
+        {
+          "id": "p1-l10",
+          "kind": "line",
+          "start": 104.533,
+          "end": 114.332
+        },
+        {
+          "id": "p1-l11",
+          "kind": "line",
+          "start": 114.332,
+          "end": 126.157
+        },
+        {
+          "id": "p1-l12",
+          "kind": "line",
+          "start": 126.157,
+          "end": 129.867
+        },
+        {
+          "id": "p1-l13",
+          "kind": "line",
+          "start": 129.867,
+          "end": 133.45
+        },
+        {
+          "id": "p1-l14",
+          "kind": "line",
+          "start": 133.45,
+          "end": 136.567
+        },
+        {
+          "id": "p1-l15",
+          "kind": "line",
+          "start": 136.567,
+          "end": 148.584
+        },
+        {
+          "id": "p1-l16",
+          "kind": "line",
+          "start": 148.584,
+          "end": 154.581
+        },
+        {
+          "id": "p1-l17",
+          "kind": "line",
+          "start": 154.581,
+          "end": 161.855
+        },
+        {
+          "id": "p1-l18",
+          "kind": "line",
+          "start": 161.855,
+          "end": 168.714
+        },
+        {
+          "id": "p1-l19",
+          "kind": "line",
+          "start": 168.714,
+          "end": 173.579
+        },
+        {
+          "id": "ann-3",
+          "kind": "announcer",
+          "start": 173.579,
+          "end": 179.289
+        },
+        {
+          "id": "pause-2",
+          "kind": "pause",
+          "start": 179.289,
+          "end": 209.289
+        },
+        {
+          "id": "ann-4",
+          "kind": "announcer",
+          "start": 209.289,
+          "end": 213.579
+        },
+        {
+          "id": "p1-l20",
+          "kind": "line",
+          "start": 213.579,
+          "end": 216.618
+        },
+        {
+          "id": "p1-l21",
+          "kind": "line",
+          "start": 216.618,
+          "end": 231.236
+        },
+        {
+          "id": "p1-l22",
+          "kind": "line",
+          "start": 231.236,
+          "end": 237.299
+        },
+        {
+          "id": "p1-l23",
+          "kind": "line",
+          "start": 237.299,
+          "end": 250.59
+        },
+        {
+          "id": "p1-l24",
+          "kind": "line",
+          "start": 250.59,
+          "end": 255.711
+        },
+        {
+          "id": "p1-l25",
+          "kind": "line",
+          "start": 255.711,
+          "end": 270.382
+        },
+        {
+          "id": "p1-l26",
+          "kind": "line",
+          "start": 270.382,
+          "end": 276.467
+        },
+        {
+          "id": "p1-l27",
+          "kind": "line",
+          "start": 276.467,
+          "end": 291.554
+        },
+        {
+          "id": "p1-l28",
+          "kind": "line",
+          "start": 291.554,
+          "end": 298.466
+        },
+        {
+          "id": "p1-l29",
+          "kind": "line",
+          "start": 298.466,
+          "end": 302.977
+        },
+        {
+          "id": "ann-5",
+          "kind": "announcer",
+          "start": 302.977,
+          "end": 307.767
+        },
+        {
+          "id": "pause-3",
+          "kind": "pause",
+          "start": 307.767,
+          "end": 337.767
+        }
+      ]
+    },
+    "2": {
+      "src": "audio/ielts/ielts-listening-practice-5-part2.mp3",
+      "duration": 367.738,
+      "cues": [
+        {
+          "id": "ann-1",
+          "kind": "announcer",
+          "start": 0,
+          "end": 10.665
+        },
+        {
+          "id": "pause-1",
+          "kind": "pause",
+          "start": 10.665,
+          "end": 40.665
+        },
+        {
+          "id": "ann-2",
+          "kind": "announcer",
+          "start": 40.665,
+          "end": 46.036
+        },
+        {
+          "id": "p2-l1",
+          "kind": "line",
+          "start": 46.036,
+          "end": 64.261
+        },
+        {
+          "id": "p2-l2",
+          "kind": "line",
+          "start": 64.261,
+          "end": 92.773
+        },
+        {
+          "id": "p2-l3",
+          "kind": "line",
+          "start": 92.773,
+          "end": 126.807
+        },
+        {
+          "id": "p2-l4",
+          "kind": "line",
+          "start": 126.807,
+          "end": 145.81
+        },
+        {
+          "id": "p2-l5",
+          "kind": "line",
+          "start": 145.81,
+          "end": 181.777
+        },
+        {
+          "id": "p2-l6",
+          "kind": "line",
+          "start": 181.777,
+          "end": 194.047
+        },
+        {
+          "id": "ann-3",
+          "kind": "announcer",
+          "start": 194.047,
+          "end": 199.872
+        },
+        {
+          "id": "pause-2",
+          "kind": "pause",
+          "start": 199.872,
+          "end": 229.872
+        },
+        {
+          "id": "ann-4",
+          "kind": "announcer",
+          "start": 229.872,
+          "end": 234.754
+        },
+        {
+          "id": "p2-l7",
+          "kind": "line",
+          "start": 234.754,
+          "end": 258.031
+        },
+        {
+          "id": "p2-l8",
+          "kind": "line",
+          "start": 258.031,
+          "end": 277.805
+        },
+        {
+          "id": "p2-l9",
+          "kind": "line",
+          "start": 277.805,
+          "end": 294.789
+        },
+        {
+          "id": "p2-l10",
+          "kind": "line",
+          "start": 294.789,
+          "end": 317.612
+        },
+        {
+          "id": "p2-l11",
+          "kind": "line",
+          "start": 317.612,
+          "end": 333.003
+        },
+        {
+          "id": "ann-5",
+          "kind": "announcer",
+          "start": 333.003,
+          "end": 337.738
+        },
+        {
+          "id": "pause-3",
+          "kind": "pause",
+          "start": 337.738,
+          "end": 367.738
+        }
+      ]
+    },
+    "3": {
+      "src": "audio/ielts/ielts-listening-practice-5-part3.mp3",
+      "duration": 400.701,
+      "cues": [
+        {
+          "id": "ann-1",
+          "kind": "announcer",
+          "start": 0,
+          "end": 13.61
+        },
+        {
+          "id": "pause-1",
+          "kind": "pause",
+          "start": 13.61,
+          "end": 43.61
+        },
+        {
+          "id": "ann-2",
+          "kind": "announcer",
+          "start": 43.61,
+          "end": 49.157
+        },
+        {
+          "id": "p3-l1",
+          "kind": "line",
+          "start": 49.157,
+          "end": 59.04
+        },
+        {
+          "id": "p3-l2",
+          "kind": "line",
+          "start": 59.04,
+          "end": 85.732
+        },
+        {
+          "id": "p3-l3",
+          "kind": "line",
+          "start": 85.732,
+          "end": 94.337
+        },
+        {
+          "id": "p3-l4",
+          "kind": "line",
+          "start": 94.337,
+          "end": 98.531
+        },
+        {
+          "id": "p3-l5",
+          "kind": "line",
+          "start": 98.531,
+          "end": 125.503
+        },
+        {
+          "id": "p3-l6",
+          "kind": "line",
+          "start": 125.503,
+          "end": 149.735
+        },
+        {
+          "id": "p3-l7",
+          "kind": "line",
+          "start": 149.735,
+          "end": 160.626
+        },
+        {
+          "id": "p3-l8",
+          "kind": "line",
+          "start": 160.626,
+          "end": 171.692
+        },
+        {
+          "id": "p3-l9",
+          "kind": "line",
+          "start": 171.692,
+          "end": 183.137
+        },
+        {
+          "id": "p3-l10",
+          "kind": "line",
+          "start": 183.137,
+          "end": 192.224
+        },
+        {
+          "id": "p3-l11",
+          "kind": "line",
+          "start": 192.224,
+          "end": 207.863
+        },
+        {
+          "id": "p3-l12",
+          "kind": "line",
+          "start": 207.863,
+          "end": 220.241
+        },
+        {
+          "id": "p3-l13",
+          "kind": "line",
+          "start": 220.241,
+          "end": 224.721
+        },
+        {
+          "id": "ann-3",
+          "kind": "announcer",
+          "start": 224.721,
+          "end": 230.776
+        },
+        {
+          "id": "pause-2",
+          "kind": "pause",
+          "start": 230.776,
+          "end": 260.776
+        },
+        {
+          "id": "ann-4",
+          "kind": "announcer",
+          "start": 260.776,
+          "end": 265.582
+        },
+        {
+          "id": "p3-l14",
+          "kind": "line",
+          "start": 265.582,
+          "end": 280.933
+        },
+        {
+          "id": "p3-l15",
+          "kind": "line",
+          "start": 280.933,
+          "end": 291.853
+        },
+        {
+          "id": "p3-l16",
+          "kind": "line",
+          "start": 291.853,
+          "end": 305.463
+        },
+        {
+          "id": "p3-l17",
+          "kind": "line",
+          "start": 305.463,
+          "end": 312.859
+        },
+        {
+          "id": "p3-l18",
+          "kind": "line",
+          "start": 312.859,
+          "end": 324.125
+        },
+        {
+          "id": "p3-l19",
+          "kind": "line",
+          "start": 324.125,
+          "end": 329.038
+        },
+        {
+          "id": "p3-l20",
+          "kind": "line",
+          "start": 329.038,
+          "end": 340.346
+        },
+        {
+          "id": "p3-l21",
+          "kind": "line",
+          "start": 340.346,
+          "end": 350.224
+        },
+        {
+          "id": "p3-l22",
+          "kind": "line",
+          "start": 350.224,
+          "end": 358.735
+        },
+        {
+          "id": "p3-l23",
+          "kind": "line",
+          "start": 358.735,
+          "end": 365.891
+        },
+        {
+          "id": "ann-5",
+          "kind": "announcer",
+          "start": 365.891,
+          "end": 370.701
+        },
+        {
+          "id": "pause-3",
+          "kind": "pause",
+          "start": 370.701,
+          "end": 400.701
+        }
+      ]
+    },
+    "4": {
+      "src": "audio/ielts/ielts-listening-practice-5-part4.mp3",
+      "duration": 296.072,
+      "cues": [
+        {
+          "id": "ann-1",
+          "kind": "announcer",
+          "start": 0,
+          "end": 9.64
+        },
+        {
+          "id": "pause-1",
+          "kind": "pause",
+          "start": 9.64,
+          "end": 54.64
+        },
+        {
+          "id": "ann-2",
+          "kind": "announcer",
+          "start": 54.64,
+          "end": 60.077
+        },
+        {
+          "id": "p4-l1",
+          "kind": "line",
+          "start": 60.077,
+          "end": 77.189
+        },
+        {
+          "id": "p4-l2",
+          "kind": "line",
+          "start": 77.189,
+          "end": 112.97
+        },
+        {
+          "id": "p4-l3",
+          "kind": "line",
+          "start": 112.97,
+          "end": 139.901
+        },
+        {
+          "id": "p4-l4",
+          "kind": "line",
+          "start": 139.901,
+          "end": 177.49
+        },
+        {
+          "id": "p4-l5",
+          "kind": "line",
+          "start": 177.49,
+          "end": 218.051
+        },
+        {
+          "id": "p4-l6",
+          "kind": "line",
+          "start": 218.051,
+          "end": 252.27
+        },
+        {
+          "id": "p4-l7",
+          "kind": "line",
+          "start": 252.27,
+          "end": 284.022
+        },
+        {
+          "id": "p4-l8",
+          "kind": "line",
+          "start": 284.022,
+          "end": 291.867
+        },
+        {
+          "id": "ann-3",
+          "kind": "announcer",
+          "start": 291.867,
+          "end": 296.072
+        }
+      ]
+    }
   }
 };
