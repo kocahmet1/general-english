@@ -35,6 +35,7 @@ import {
   TransformExercise
 } from '../../types/grammarLesson';
 import { VoiceTutor } from '../VoiceTutor';
+import { GrammarIcon } from './GrammarIcon';
 import { LessonModuleView } from './GrammarLessonReader';
 import { QuizRunRecord } from './GrammarResultsView';
 
@@ -45,9 +46,10 @@ export interface QuizQueueItem {
 }
 
 interface GrammarQuizEngineProps {
-  mode: 'tier' | 'mistake-drill';
+  mode: 'tier' | 'mistake-drill' | 'mixed';
   title: string;
   subtitle: string;
+  note?: string;
   accentColor: string;
   items: QuizQueueItem[];
   vocabWordsInVault: Set<string>;
@@ -71,6 +73,7 @@ export function GrammarQuizEngine({
   mode,
   title,
   subtitle,
+  note,
   accentColor,
   items,
   vocabWordsInVault,
@@ -138,6 +141,8 @@ export function GrammarQuizEngine({
     const record: QuizRunRecord = {
       exercise,
       lessonTitle: currentItem.lesson.title,
+      lessonTurkishTitle: currentItem.lesson.turkishTitle,
+      lessonAccentColor: currentItem.lesson.accentColor,
       isCorrect,
       userAnswerSummary,
       correctAnswerSummary
@@ -304,7 +309,7 @@ export function GrammarQuizEngine({
         <div className="gs-quiz-topbar-left">
           <button className="gs-ghost-btn" onClick={onExit}>
             <ArrowLeft size={16} />
-            <span>{mode === 'mistake-drill' ? 'Gramer Merkezi' : 'Derse Dön'}</span>
+            <span>{mode === 'tier' ? 'Derse Dön' : 'Gramer Merkezi'}</span>
           </button>
           <span className="gs-breadcrumb-sep">/</span>
           <div className="gs-quiz-crumb">
@@ -366,6 +371,15 @@ export function GrammarQuizEngine({
         </div>
       </div>
 
+      {note && (
+        <div className="gs-mixed-note-banner">
+          <Sparkles size={15} />
+          <span>
+            <strong>Öğretmen Notu:</strong> {note}
+          </span>
+        </div>
+      )}
+
       {/* Collapsible Rule Reference Drawer */}
       {showRuleDrawer && ruleModule && (
         <div className="gs-rule-drawer">
@@ -391,6 +405,23 @@ export function GrammarQuizEngine({
       <div className="gs-quiz-workspace">
         <div className="gs-quiz-main">
           <article className="gs-question-card">
+            {mode === 'mixed' && (
+              <div
+                className="gs-mixed-topic-banner"
+                style={{ '--topic-accent': lesson.accentColor } as React.CSSProperties}
+              >
+                <span className="gs-mixed-topic-icon">
+                  <GrammarIcon name={lesson.iconName} size={16} />
+                </span>
+                <div className="gs-mixed-topic-copy">
+                  <span className="gs-mixed-topic-kicker">Konu</span>
+                  <strong>{lesson.title}</strong>
+                  <span className="gs-mixed-topic-tr">· {lesson.turkishTitle}</span>
+                </div>
+                <span className="gs-mixed-tier-badge">Kademe {exercise.tier}</span>
+              </div>
+            )}
+
             {/* Meta Badges */}
             <div className="gs-q-meta">
               <div className="gs-q-meta-left">

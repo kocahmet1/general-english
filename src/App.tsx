@@ -16,6 +16,7 @@ import { SpeakingPractice } from './components/SpeakingPractice';
 import { ListeningPractice } from './components/ListeningPractice';
 import { IeltsListening } from './components/IeltsListening';
 import { GrammarStudio } from './components/grammar/GrammarStudio';
+import { MixedGrammarQuizPage } from './components/grammar/MixedGrammarQuizPage';
 import { SentenceLab } from './components/SentenceLab';
 import { Exam, UserAnswer, VocabWord, PerformanceStats, MistakeRecord, GrammarCategory, WritingSubmission, WritingPrompt, WritingFeedback, ReadingProgress, ReadingStats, ReadingQuestionType, ListeningProgress, ListeningStats, ListeningQuestionType, ListeningPassageType } from './types';
 import { getAllExams, getExamById, createExam, parseExamText, deleteExam } from './services/examService';
@@ -851,7 +852,7 @@ function App() {
 
   const vocabWordsInVault = vocabWords.map(w => w.word.toLowerCase());
 
-  const validPages = ['/', '/exams', '/exams/manage', '/grammar', '/reading', '/speaking', '/listening', '/listening/toefl', '/writing', '/sentence-lab', '/performance', '/vocabulary'];
+  const validPages = ['/', '/exams', '/exams/manage', '/grammar', '/grammar/mixed', '/reading', '/speaking', '/listening', '/listening/toefl', '/writing', '/sentence-lab', '/performance', '/vocabulary'];
   // TOEFL listening moved from /listening to /listening/toefl; keep old links to a TOEFL test working.
   const legacyToeflTest = page === '/listening' && searchParams.get('test')?.startsWith('toefl-') ? searchParams.get('test') : null;
 
@@ -920,6 +921,14 @@ function App() {
           onAddToVault={handleAddToVaultGeneric}
           onPerformanceUpdated={loadPerformanceData}
           onBackHome={goHome}
+        />
+      )}
+      {page === '/grammar/mixed' && (
+        <MixedGrammarQuizPage
+          isLoggedIn={Boolean(user)}
+          vocabWordsInVault={vocabWordsInVault}
+          onAddToVault={handleAddToVaultGeneric}
+          onPerformanceUpdated={loadPerformanceData}
         />
       )}
       {page === '/sentence-lab' && <SentenceLab isOpen onClose={goHome} />}

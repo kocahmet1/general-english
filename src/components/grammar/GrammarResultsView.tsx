@@ -20,13 +20,16 @@ import { GrammarExercise, GrammarLesson } from '../../types/grammarLesson';
 export interface QuizRunRecord {
   exercise: GrammarExercise;
   lessonTitle: string;
+  lessonTurkishTitle?: string;
+  lessonAccentColor?: string;
   isCorrect: boolean;
   userAnswerSummary: string;
   correctAnswerSummary: string;
 }
 
 interface GrammarResultsViewProps {
-  mode: 'tier' | 'mistake-drill';
+  mode: 'tier' | 'mistake-drill' | 'mixed';
+  customTitle?: string;
   lesson?: GrammarLesson;
   tier?: 1 | 2 | 3;
   records: QuizRunRecord[];
@@ -40,6 +43,7 @@ interface GrammarResultsViewProps {
 
 export function GrammarResultsView({
   mode,
+  customTitle,
   lesson,
   tier,
   records,
@@ -68,6 +72,29 @@ export function GrammarResultsView({
     if (filter === 'correct') return r.isCorrect;
     return true;
   });
+
+  const topicBreakdown = (() => {
+    const map = new Map<
+      string,
+      { title: string; turkishTitle?: string; accent: string; total: number; correct: number }
+    >();
+    for (const r of records) {
+      const existing = map.get(r.lessonTitle);
+      if (existing) {
+        existing.total++;
+        if (r.isCorrect) existing.correct++;
+      } else {
+        map.set(r.lessonTitle, {
+          title: r.lessonTitle,
+          turkishTitle: r.lessonTurkishTitle,
+          accent: r.lessonAccentColor || '#58a6ff',
+          total: 1,
+          correct: r.isCorrect ? 1 : 0
+        });
+      }
+    }
+    return Array.from(map.values());
+  })();
 
   const ringColor = isMastered
     ? '#3fb950'
@@ -130,6 +157,8 @@ export function GrammarResultsView({
           <h2>
             {mode === 'mistake-drill'
               ? 'Hata Tekrarı Tamamlandı!'
+              : mode === 'mixed'
+              ? customTitle || 'Karma Gramer Quiz Tamamlandı!'
               : `${lesson?.title} — Kademe ${tier}`}
           </h2>
 
@@ -186,6 +215,48 @@ export function GrammarResultsView({
         </div>
       </div>
 
+      {/* Per-Topic Breakdown for Mixed / Multi-topic runs */}
+      {(mode === 'mixed' || topicBreakdown.length > 1) && (
+        <section className="gs-topic-breakdown">
+          <div className="gs-review-head">
+            <h3>Konu Bazlı Performans</h3>
+            <span className="gs-dots-count">{topicBreakdown.length} farklı konu</span>
+          </div>
+          <div className="gs-topic-breakdown-grid">
+            {topicBreakdown.map(tb => {
+              const pctVal = Math.round((tb.correct / tb.total) * 100);
+              const tone = pctVal >= 80 ? 'good' : pctVal >= 60 ? 'mid' : 'low';
+              return (
+                <div
+                  key={tb.title}
+                  className={`gs-tb-card ${tone}`}
+                  style={{ '--tb-accent': tb.accent } as React.CSSProperties}
+                >
+                  <div className="gs-tb-top">
+                    <div>
+                      <strong>{tb.title}</strong>
+                      {tb.turkishTitle && <span>{tb.turkishTitle}</span>}
+                    </div>
+                    <strong className={`gs-tb-pct ${tone}`}>%{pctVal}</strong>
+                  </div>
+                  <div className="gs-mini-bar">
+                    <div className="gs-mini-bar-fill" style={{ width: `${pctVal}%` }} />
+                  </div>
+                  <div className="gs-tb-foot">
+                    <span>
+                      {tb.correct}/{tb.total} doğru
+                    </span>
+                    {tb.total - tb.correct > 0 && (
+                      <span className="gs-tb-wrong">{tb.total - tb.correct} yanlış</span>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {/* Detailed Question Review */}
       <section className="gs-review-section">
         <div className="gs-review-head">
@@ -225,7 +296,7 @@ export function GrammarResultsView({
                 </span>
                 <span className="gs-type-chip">{EXERCISE_TYPE_LABELS[rec.exercise.type]}</span>
                 <span className="gs-cefr-chip">{rec.exercise.cefr}</span>
-                {mode === 'mistake-drill' && (
+                {(mode === 'mistake-drill' || mode === 'mixed') && (
                   <span className="gs-review-lesson-tag">{rec.lessonTitle}</span>
                 )}
               </div>
