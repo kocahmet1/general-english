@@ -1,14 +1,15 @@
 ﻿import React, { useState } from 'react';
 import {
     BarChart3, PenLine, FileText, Mic, Headphones,
-    ChevronDown, ChevronUp, BookMarked
+    ChevronDown, ChevronUp, BookMarked, BookOpen
 } from 'lucide-react';
 import {
-    getAllUsers, getAdminPerformanceStats, getAdminMistakes, getAdminWritings, getAdminReadingStats, getAdminReadingProgress, getAdminSpeakingStats, getAdminSpeakingSessions, getAdminListeningStats, getAdminListeningProgress, getAdminVocab
+    getAllUsers, getAdminPerformanceStats, getAdminMistakes, getAdminWritings, getAdminReadingStats, getAdminReadingProgress, getAdminSpeakingStats, getAdminSpeakingSessions, getAdminListeningStats, getAdminListeningProgress, getAdminVocab, getAdminGrammarStats, getAdminGrammarProgress
 } from '../services/adminService';
 import {
     PerformanceStats, MistakeRecord, WritingSubmission, ReadingProgress, ReadingStats, SpeakingSession, SpeakingStats, ListeningProgress, ListeningStats, VocabWord
 } from '../types';
+import { AdminGrammarTopicRow, GrammarStudioStats } from '../types/grammarLesson';
 import { GRAMMAR_CATEGORY_LABELS } from '../types';
 
 // ── helpers ──────────────────────────────────────────────────────────────────
@@ -68,13 +69,15 @@ export const ActivityDashboard: React.FC = () => {
     const [listeningStats, setListeningStats] = useState<{ email: string, stat: ListeningStats }[]>([]);
     const [listeningProg, setListeningProg] = useState<(ListeningProgress & { userEmail: string })[]>([]);
     const [vocab, setVocab] = useState<(VocabWord & { userEmail: string })[]>([]);
+    const [grammarStats, setGrammarStats] = useState<{ email: string, stat: GrammarStudioStats }[]>([]);
+    const [grammarRows, setGrammarRows] = useState<AdminGrammarTopicRow[]>([]);
 
     React.useEffect(() => {
         async function load() {
             setLoading(true);
             try {
                 const users = await getAllUsers();
-                const [ps, m, w, rs, rp, ss, ses, ls, lp, v] = await Promise.all([
+                const [ps, m, w, rs, rp, ss, ses, ls, lp, v, gs, gp] = await Promise.all([
                     getAdminPerformanceStats(users),
                     getAdminMistakes(users),
                     getAdminWritings(users),
@@ -84,7 +87,9 @@ export const ActivityDashboard: React.FC = () => {
                     getAdminSpeakingSessions(users),
                     getAdminListeningStats(users),
                     getAdminListeningProgress(users),
-                    getAdminVocab(users)
+                    getAdminVocab(users),
+                    getAdminGrammarStats(users),
+                    getAdminGrammarProgress(users)
                 ]);
                 setPerfStats(ps);
                 setMistakes(m);
@@ -96,6 +101,8 @@ export const ActivityDashboard: React.FC = () => {
                 setListeningStats(ls);
                 setListeningProg(lp);
                 setVocab(v);
+                setGrammarStats(gs);
+                setGrammarRows(gp);
             } catch (e) {
                 console.error(e);
             } finally {
@@ -143,8 +150,19 @@ export const ActivityDashboard: React.FC = () => {
         return acc;
     }, { totalTestsCompleted: 0, totalQuestionsAnswered: 0, totalCorrect: 0, averageScore: 0, testsBySection: {}, testsByDifficulty: {}, questionTypePerformance: {} as any } as ListeningStats);
 
+    const aggGrammar = grammarStats.reduce((acc, curr) => {
+        acc.completedTiers += curr.stat.completedTiers || 0;
+        acc.masteredTopics += curr.stat.masteredTopics || 0;
+        acc.totalQuestions += curr.stat.totalQuestionsAnswered || 0;
+        acc.totalCorrect += curr.stat.totalCorrect || 0;
+        acc.unresolvedMistakes += curr.stat.unresolvedMistakesCount || 0;
+        acc.bestStreak = Math.max(acc.bestStreak, curr.stat.currentStreak || 0);
+        return acc;
+    }, { completedTiers: 0, masteredTopics: 0, totalQuestions: 0, totalCorrect: 0, unresolvedMistakes: 0, bestStreak: 0 });
+
     const totalSessions =
         (aggPerfStats.totalAnswered > 0 ? 1 : 0) +
+        aggGrammar.completedTiers +
         writings.length +
         readingProg.filter(p => p.completedAt).length +
         aggSpeakStats.totalSessions +
@@ -156,6 +174,7 @@ export const ActivityDashboard: React.FC = () => {
             {/* ── Overview strip ── */}
             <div className="act-overview">
                 <StatPill label="Sınav Sorusu" value={aggPerfStats.totalAnswered} />
+                <StatPill label="Gramer Kademe" value={aggGrammar.completedTiers} accent />
                 <StatPill label="Doğru" value={aggPerfStats.totalCorrect} accent />
                 <StatPill label="Yazma" value={writings.length} />
                 <StatPill label="Okuma Tamamlandı" value={readingProg.filter(p => p.completedAt).length} />
@@ -215,6 +234,58 @@ export const ActivityDashboard: React.FC = () => {
                                                     <td><span className="badge-wrong">{m.selectedAnswer}</span></td>
                                                     <td><span className="badge-correct">{m.correctAnswer}</span></td>
                                                     <td className="act-date">{fmt(m.timestamp)}</td>
+                                                </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </>
+                        )}
+                    </>
+                )}
+            </SectionCard>
+
+            {/* ── Grammar Studio ── */}
+            <SectionCard icon={<BookOpen size={20} />} title="Gramer Stüdyosu" color="teal">
+                {grammarRows.length === 0 && aggGrammar.totalQuestions === 0 ? (
+                    <EmptyState label="Henüz Gramer Stüdyosu çalışması kaydedilmemiş." />
+                ) : (
+                    <>
+                        <div className="act-pills-row">
+                            <StatPill label="Tamamlanan Kademe" value={aggGrammar.completedTiers} accent />
+                            <StatPill label="Ustalaşılan Konu" value={aggGrammar.masteredTopics} />
+                            <StatPill label="Çözülen Soru" value={aggGrammar.totalQuestions} />
+                            <StatPill label="Doğruluk" value={pct(aggGrammar.totalCorrect, aggGrammar.totalQuestions)} accent />
+                            <StatPill label="Bekleyen Hata" value={aggGrammar.unresolvedMistakes} />
+                            <StatPill label="Aktif Seri" value={`${aggGrammar.bestStreak} gün`} />
+                        </div>
+
+                        {grammarRows.length > 0 && (
+                            <>
+                                <h4 className="act-sub-title">Konu Bazlı İlerleme</h4>
+                                <div className="act-table-wrap">
+                                    <table className="act-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Kullanıcı</th>
+                                                <th>Konu</th>
+                                                <th>Kademe</th>
+                                                <th>Ustalık</th>
+                                                <th>Doğruluk</th>
+                                                <th>Hata</th>
+                                                <th>Son Çalışma</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {grammarRows.slice(0, 25).map(row => (
+                                                <tr key={`${row.userEmail}-${row.topic}`}>
+                                                    <td title={row.userEmail} className="act-truncate" style={{ maxWidth: '110px' }}>{row.userEmail}</td>
+                                                    <td><strong>{row.topic}</strong></td>
+                                                    <td>{row.completedTiers}/3</td>
+                                                    <td><span className="badge-score">%{row.masteryScore}</span></td>
+                                                    <td>{pct(row.totalCorrect, row.totalAnswered)}</td>
+                                                    <td>{row.unresolvedMistakes > 0 ? <span className="badge-wrong">{row.unresolvedMistakes}</span> : '0'}</td>
+                                                    <td className="act-date">{fmt(row.lastStudiedAt)}</td>
                                                 </tr>
                                             ))}
                                         </tbody>
