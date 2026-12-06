@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { ArrowRight, BarChart3, BookOpen, ChevronRight, FileText, Headphones, House, Languages, LogOut, Menu, Mic, Moon, PenLine, Sun, X } from 'lucide-react';
+import { ArrowRight, BarChart3, BookOpen, ChevronRight, FileText, Headphones, House, Languages, LogOut, Menu, Mic, Moon, PenLine, Shield, Sun, X } from 'lucide-react';
+import { isAdminEmail } from '../services/mixedGrammarQuizService';
 
 export const learningSections = [
   { path: '/exams', title: 'Sınav', description: 'Gramer ve kelime bilgini test et', icon: BookOpen, color: 'blue' },
@@ -82,6 +83,11 @@ export function LearningLayout({ children, isDarkMode, onToggleTheme, email, onL
                 {path === '/vocabulary' && vocabCount > 0 && <span className="nav-count">{vocabCount}</span>}
               </NavLink>
             ))}
+            {isAdminEmail(email) && (
+              <Link to="/admin?tab=mixed-quiz" className="learning-nav-link">
+                <Shield size={20} strokeWidth={1.8} /><span>Admin · Karma Quiz</span>
+              </Link>
+            )}
           </div>
         </nav>
         <div className="sidebar-account">

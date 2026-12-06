@@ -1,8 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { grammarLessons } from '../../data/grammar';
+import { newActivityId, saveActivity } from '../../services/activityLogService';
 import {
   collectUnresolvedMistakes,
   computeGrammarStudioStats,
+  getExercisePromptSummary,
   getRecommendedNextStep,
   hydrateGrammarFromCloud,
   loadLocalGrammarProgress,
@@ -70,6 +72,8 @@ export function GrammarStudio({
   const [practiceDates, setPracticeDates] = useState<string[]>(() =>
     loadLocalPracticeDates()
   );
+  const quizStartedAtRef = useRef<Date>(new Date());
+
   const [stats, setStats] = useState<GrammarStudioStats>(() =>
     computeGrammarStudioStats(
       grammarLessons,
@@ -125,6 +129,7 @@ export function GrammarStudio({
         exercise
       }));
 
+      quizStartedAtRef.current = new Date();
       setView({
         kind: 'quiz',
         mode: 'tier',
@@ -169,6 +174,7 @@ export function GrammarStudio({
 
       if (items.length === 0) return;
 
+      quizStartedAtRef.current = new Date();
       setView({
         kind: 'quiz',
         mode: 'mistake-drill',
@@ -224,6 +230,40 @@ export function GrammarStudio({
         setProgressMap(updated.progressMap);
         setPracticeDates(updated.practiceDates);
         setStats(updated.stats);
+
+        if (isLoggedIn) {
+          const correctCount = records.filter(r => r.isCorrect).length;
+          const totalQuestions = records.length;
+          const scorePercent = totalQuestions > 0 ? Math.round((correctCount / totalQuestions) * 100) : 0;
+          const endedAt = new Date();
+          const durationSeconds = Math.max(
+            1,
+            Math.round((endedAt.getTime() - quizStartedAtRef.current.getTime()) / 1000)
+          );
+          void saveActivity({
+            id: newActivityId(),
+            type: 'grammar',
+            title: view.title,
+            subtitle: view.subtitle,
+            itemId: `${view.topic}-t${view.tier}`,
+            status: 'completed',
+            startedAt: quizStartedAtRef.current,
+            endedAt,
+            durationSeconds,
+            totalQuestions,
+            answeredCount: totalQuestions,
+            correctCount,
+            scorePercent,
+            questions: records.map(r => ({
+              prompt: getExercisePromptSummary(r.exercise),
+              given: r.userAnswerSummary,
+              expected: r.correctAnswerSummary,
+              isCorrect: r.isCorrect,
+              tag: r.lessonTitle
+            }))
+          });
+        }
+
         setView({
           kind: 'results',
           mode: 'tier',

@@ -3039,6 +3039,189 @@
   color: var(--text-muted);
 }
 
+/* Mixed Quiz Mode Banners & Breakdown */
+
+.gs-mixed-note-banner {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 15px;
+  border-radius: 12px;
+  background: rgba(163, 113, 247, 0.12);
+  border: 1px solid rgba(163, 113, 247, 0.32);
+  color: var(--text-primary);
+  font-size: 0.87rem;
+  line-height: 1.45;
+}
+
+.gs-mixed-note-banner svg {
+  color: #a371f7;
+  flex-shrink: 0;
+}
+
+.gs-mixed-topic-banner {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 10px 14px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--topic-accent, #58a6ff) 11%, var(--gs-surface-elevated));
+  border: 1px solid color-mix(in srgb, var(--topic-accent, #58a6ff) 32%, transparent);
+}
+
+.gs-mixed-topic-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  color: var(--topic-accent, #58a6ff);
+  background: color-mix(in srgb, var(--topic-accent, #58a6ff) 16%, transparent);
+  flex-shrink: 0;
+}
+
+.gs-mixed-topic-copy {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.gs-mixed-topic-kicker {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--topic-accent, #58a6ff);
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--topic-accent, #58a6ff) 15%, transparent);
+}
+
+.gs-mixed-topic-copy strong {
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.gs-mixed-topic-tr {
+  font-size: 0.83rem;
+  color: var(--text-secondary);
+}
+
+.gs-mixed-tier-badge {
+  font-family: var(--font-mono);
+  font-size: 0.73rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: var(--gs-surface);
+  border: 1px solid var(--gs-border);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.gs-topic-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.gs-topic-breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 12px;
+}
+
+.gs-tb-card {
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--gs-surface);
+  border: 1px solid var(--gs-border);
+  border-top: 3px solid var(--tb-accent, #58a6ff);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.gs-tb-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.gs-tb-top > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gs-tb-top strong {
+  font-size: 0.9rem;
+}
+
+.gs-tb-top span {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.gs-tb-pct {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.gs-tb-pct.good {
+  color: #3fb950;
+}
+
+.gs-tb-pct.mid {
+  color: #58a6ff;
+}
+
+.gs-tb-pct.low {
+  color: #f0883e;
+}
+
+.gs-tb-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+}
+
+.gs-tb-wrong {
+  color: #ff7b72;
+  font-weight: 600;
+}
+
+.gs-mixed-error-card {
+  max-width: 560px;
+  margin: 48px auto;
+  padding: 32px;
+  border-radius: 20px;
+  background: var(--gs-surface);
+  border: 1px solid var(--gs-border-strong);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.gs-mixed-error-card svg {
+  color: #f0883e;
+}
+
+.gs-mixed-error-card p {
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+}
+
 /* =====================================================
    RESULTS VIEW
    ===================================================== */

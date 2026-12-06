@@ -3,12 +3,13 @@ import { useSearchParams } from 'react-router-dom';
 import '../admin-dashboard.css';
 import {
     Plus, Trash2, FileText, Database,
-    BarChart3, AlertTriangle, Shield, UserSearch, LogIn, LogOut
+    BarChart3, AlertTriangle, Shield, UserSearch, LogIn, LogOut, Shuffle
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { AuthModal } from './AuthModal';
 import { ActivityDashboard } from './ActivityDashboard';
 import { StudentActivityReport } from './StudentActivityReport';
+import { MixedGrammarQuizBuilder } from './MixedGrammarQuizBuilder';
 import {
     getLocalExams,
     createLocalExam,
@@ -18,8 +19,8 @@ import { ImportExamModal } from './ImportExamModal';
 import { sampleExamQuestions, sampleExamName, sampleExamDescription } from '../data/sampleExam';
 import { parseExamText } from '../services/examService';
 
-type Tab = 'students' | 'exams' | 'activity';
-const TABS: Tab[] = ['students', 'activity', 'exams'];
+type Tab = 'students' | 'mixed-quiz' | 'exams' | 'activity';
+const TABS: Tab[] = ['students', 'mixed-quiz', 'activity', 'exams'];
 
 export const AdminDashboardPage: React.FC = () => {
     // The tab lives in the URL so a refresh or a shared link reopens the same view.
@@ -105,6 +106,13 @@ export const AdminDashboardPage: React.FC = () => {
                     Öğrenci Raporu
                 </button>
                 <button
+                    className={`adm-tab${activeTab === 'mixed-quiz' ? ' adm-tab--active' : ''}`}
+                    onClick={() => setActiveTab('mixed-quiz')}
+                >
+                    <Shuffle size={17} />
+                    Karma Quiz Oluştur
+                </button>
+                <button
                     className={`adm-tab${activeTab === 'activity' ? ' adm-tab--active' : ''}`}
                     onClick={() => setActiveTab('activity')}
                 >
@@ -123,6 +131,9 @@ export const AdminDashboardPage: React.FC = () => {
             {/* ── Content ── */}
             <main className="adm-content">
                 {activeTab === 'students' && <StudentActivityReport />}
+                {activeTab === 'mixed-quiz' && (
+                    <MixedGrammarQuizBuilder onRequestLogin={() => setShowLogin(true)} />
+                )}
                 {activeTab === 'activity' && <ActivityDashboard />}
 
                 {activeTab === 'exams' && (
