@@ -15,7 +15,7 @@ import { ReadingComprehension } from './components/ReadingComprehension';
 import { SpeakingPractice } from './components/SpeakingPractice';
 import { ListeningPractice } from './components/ListeningPractice';
 import { IeltsListening } from './components/IeltsListening';
-import { GrammarLessons } from './components/GrammarLessons';
+import { GrammarStudio } from './components/grammar/GrammarStudio';
 import { SentenceLab } from './components/SentenceLab';
 import { Exam, UserAnswer, VocabWord, PerformanceStats, MistakeRecord, GrammarCategory, WritingSubmission, WritingPrompt, WritingFeedback, ReadingProgress, ReadingStats, ReadingQuestionType, ListeningProgress, ListeningStats, ListeningQuestionType, ListeningPassageType } from './types';
 import { getAllExams, getExamById, createExam, parseExamText, deleteExam } from './services/examService';
@@ -205,6 +205,7 @@ function App() {
 
   // Load user data when user changes
   useEffect(() => {
+    loadVocabWords();
     if (user) {
       const loadUserData = async () => {
         await loadPerformanceData();
@@ -314,7 +315,7 @@ function App() {
 
   const loadVocabWords = async () => {
     try {
-      if (useFirebase) {
+      if (useFirebase && user) {
         const timeoutPromise = new Promise<never>((_, reject) =>
           setTimeout(() => reject(new Error('Firebase timeout')), 5000)
         );
@@ -468,7 +469,7 @@ function App() {
     try {
       let wordId: string | null;
 
-      if (useFirebase) {
+      if (useFirebase && user) {
         wordId = await addVocabWord(word, questionContext, selectedExamId, questionId);
       } else {
         wordId = addLocalVocabWord(word, questionContext, selectedExamId, questionId);
@@ -487,7 +488,7 @@ function App() {
     try {
       let wordId: string | null;
 
-      if (useFirebase) {
+      if (useFirebase && user) {
         wordId = await addVocabWord(word, questionContext, sourceId, questionId);
       } else {
         wordId = addLocalVocabWord(word, questionContext, sourceId, questionId);
@@ -505,7 +506,7 @@ function App() {
     try {
       let success: boolean;
 
-      if (useFirebase) {
+      if (useFirebase && user) {
         success = await removeVocabWord(wordId);
       } else {
         success = removeLocalVocabWord(wordId);
@@ -912,7 +913,15 @@ function App() {
           onClose={goHome}
         />)}
       {page === '/listening/toefl' && <ListeningPractice isOpen onClose={goHome} tests={listeningTests} completedTestIds={completedListeningTestIds} stats={listeningStats} onAnswerQuestion={handleAnswerListeningQuestion} onCompleteTest={handleCompleteListeningTest} getProgress={handleGetListeningProgress} onResetProgress={handleResetListeningProgress} onAddToVault={handleAddToVaultGeneric} vocabWordsInVault={vocabWordsInVault} />}
-      {page === '/grammar' && <GrammarLessons onClose={goHome} />}
+      {page === '/grammar' && (
+        <GrammarStudio
+          isLoggedIn={Boolean(user)}
+          vocabWordsInVault={vocabWordsInVault}
+          onAddToVault={handleAddToVaultGeneric}
+          onPerformanceUpdated={loadPerformanceData}
+          onBackHome={goHome}
+        />
+      )}
       {page === '/sentence-lab' && <SentenceLab isOpen onClose={goHome} />}
       {!validPages.includes(page) && <Navigate to="/" replace />}
       <ImportExamModal isOpen={showImportModal} onClose={() => setShowImportModal(false)} onImport={handleImportExam} />

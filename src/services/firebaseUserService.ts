@@ -29,6 +29,11 @@ import {
     ListeningQuestionType
 } from '../types';
 import type { IeltsListeningProgress } from '../types/ieltsListening';
+import {
+    GrammarTopic,
+    TopicProgress,
+    GrammarStudioStats
+} from '../types/grammarLesson';
 
 // Helper to get current user ID
 const getUserId = () => {
@@ -667,4 +672,88 @@ export async function saveIeltsListeningProgress(progress: IeltsListeningProgres
         ...(progress.rawScore !== undefined ? { rawScore: progress.rawScore, score: Math.round((progress.rawScore / 40) * 100) } : {}),
         ...(progress.band !== undefined ? { band: progress.band } : {}),
     });
+}
+
+// ===================================
+// GRAMMAR STUDIO TRACKING
+// ===================================
+
+export async function getFirebaseGrammarProgress(): Promise<TopicProgress[]> {
+    const userId = auth?.currentUser?.uid;
+    if (!userId) return [];
+
+    const snap = await getDocs(collection(db, 'users', userId, 'grammarProgress'));
+    return snap.docs.map(docSnap => {
+        const data = docSnap.data();
+        return {
+            topic: (data.topic || docSnap.id) as GrammarTopic,
+            tiers: data.tiers || {},
+            completedQuickChecks: Array.isArray(data.completedQuickChecks) ? data.completedQuickChecks : [],
+            mistakeIds: Array.isArray(data.mistakeIds) ? data.mistakeIds : [],
+            totalAnswered: data.totalAnswered || 0,
+            totalCorrect: data.totalCorrect || 0,
+            masteryScore: data.masteryScore || 0,
+            lastStudiedAt: data.lastStudiedAt?.toDate
+                ? data.lastStudiedAt.toDate().toISOString()
+                : (typeof data.lastStudiedAt === 'string' ? data.lastStudiedAt : new Date().toISOString())
+        };
+    });
+}
+
+export async function saveFirebaseGrammarTopicProgress(progress: TopicProgress): Promise<void> {
+    const userId = auth?.currentUser?.uid;
+    if (!userId) return;
+
+    await setDoc(doc(db, 'users', userId, 'grammarProgress', progress.topic), {
+        ...progress,
+        lastStudiedAt: Timestamp.fromDate(new Date(progress.lastStudiedAt))
+    });
+}
+
+export async function getFirebaseGrammarStats(): Promise<GrammarStudioStats | null> {
+    const userId = auth?.currentUser?.uid;
+    if (!userId) return null;
+
+    const snap = await getDoc(doc(db, 'users', userId, 'stats', 'grammar'));
+    if (!snap.exists()) return null;
+
+    const data = snap.data();
+    return {
+        totalTopics: data.totalTopics || 18,
+        startedTopics: data.startedTopics || 0,
+        completedTopics: data.completedTopics || 0,
+        masteredTopics: data.masteredTopics || 0,
+        totalTiers: data.totalTiers || 54,
+        completedTiers: data.completedTiers || 0,
+        masteredTiers: data.masteredTiers || 0,
+        totalQuestionsAnswered: data.totalQuestionsAnswered || 0,
+        totalCorrect: data.totalCorrect || 0,
+        overallAccuracy: data.overallAccuracy || 0,
+        currentStreak: data.currentStreak || 0,
+        longestStreak: data.longestStreak || 0,
+        practiceDates: Array.isArray(data.practiceDates) ? data.practiceDates : [],
+        unresolvedMistakesCount: data.unresolvedMistakesCount || 0,
+        weakTopics: Array.isArray(data.weakTopics) ? data.weakTopics : [],
+        strongTopics: Array.isArray(data.strongTopics) ? data.strongTopics : [],
+        lastPracticeDate: data.lastPracticeDate || null
+    };
+}
+
+export async function saveFirebaseGrammarStats(stats: GrammarStudioStats): Promise<void> {
+    const userId = auth?.currentUser?.uid;
+    if (!userId) return;
+
+    await setDoc(doc(db, 'users', userId, 'stats', 'grammar'), {
+        ...stats,
+        updatedAt: Timestamp.fromDate(new Date())
+    });
+}
+
+export async function deleteAllFirebaseGrammarProgress(): Promise<void> {
+    const userId = auth?.currentUser?.uid;
+    if (!userId) return;
+
+    const snap = await getDocs(collection(db, 'users', userId, 'grammarProgress'));
+    await Promise.all(snap.docs.map(d => deleteDoc(d.ref)));
+    await deleteDoc(doc(db, 'users', userId, 'stats', 'grammar'));
 }

@@ -12,6 +12,11 @@ import {
   ListeningStats,
   VocabWord,
 } from '../types';
+import {
+  AdminGrammarTopicRow,
+  GrammarStudioStats,
+  GrammarTopic,
+} from '../types/grammarLesson';
 
 interface AdminUserData {
   uid: string;
@@ -56,8 +61,7 @@ export async function getAdminMistakes(users: AdminUserData[]): Promise<(Mistake
     id,
     userEmail: email,
     ...data,
-    startedAt: data.startedAt?.toDate() || new Date(),
-    completedAt: data.completedAt ? data.completedAt.toDate() : undefined,
+    timestamp: data.timestamp?.toDate ? data.timestamp.toDate() : new Date(data.timestamp || Date.now()),
   } as MistakeRecord & { userEmail: string }));
 
   return mistakes.sort((a, b) => b.timestamp.getTime() - a.timestamp.getTime());
@@ -159,4 +163,38 @@ export async function getAdminListeningStats(users: AdminUserData[]): Promise<{ 
   });
 
   return stats.filter(Boolean) as { email: string; stat: ListeningStats }[];
+}
+
+export async function getAdminGrammarStats(users: AdminUserData[]): Promise<{ email: string; stat: GrammarStudioStats }[]> {
+  const stats = await fetchFromAllUsers(users, 'stats', (data, id, email) => {
+    if (id === 'grammar') {
+      return { email, stat: data as GrammarStudioStats };
+    }
+    return null;
+  });
+
+  return stats.filter(Boolean) as { email: string; stat: GrammarStudioStats }[];
+}
+
+export async function getAdminGrammarProgress(users: AdminUserData[]): Promise<AdminGrammarTopicRow[]> {
+  const rows = await fetchFromAllUsers(users, 'grammarProgress', (data, id, email) => {
+    const tiers = data.tiers || {};
+    const completedTiers = [1, 2, 3].filter(t => tiers[t]?.completed).length;
+    const lastDate = data.lastStudiedAt?.toDate
+      ? data.lastStudiedAt.toDate()
+      : new Date(data.lastStudiedAt || Date.now());
+
+    return {
+      topic: (data.topic || id) as GrammarTopic,
+      userEmail: email,
+      masteryScore: data.masteryScore || 0,
+      completedTiers,
+      totalAnswered: data.totalAnswered || 0,
+      totalCorrect: data.totalCorrect || 0,
+      unresolvedMistakes: Array.isArray(data.mistakeIds) ? data.mistakeIds.length : 0,
+      lastStudiedAt: lastDate,
+    } as AdminGrammarTopicRow;
+  });
+
+  return rows.sort((a, b) => b.lastStudiedAt.getTime() - a.lastStudiedAt.getTime());
 }

@@ -4,7 +4,7 @@ import { ArrowRight, BarChart3, BookOpen, ChevronRight, FileText, Headphones, Ho
 
 export const learningSections = [
   { path: '/exams', title: 'Sınav', description: 'Gramer ve kelime bilgini test et', icon: BookOpen, color: 'blue' },
-  { path: '/grammar', title: 'Gramer', description: 'Dilbilgisi kurallarını öğren ve pratik yap', icon: BookOpen, color: 'violet' },
+  { path: '/grammar', title: 'Gramer', description: '18 konu, 3 kademeli quizler ve Phrasal Verb ustalığı', icon: BookOpen, color: 'violet' },
   { path: '/reading', title: 'Okuma', description: 'Akademik metinleri anlama pratiği yap', icon: FileText, color: 'green' },
   { path: '/speaking', title: 'Konuşma', description: 'Speaking sınavına hazırlan', icon: Mic, color: 'pink' },
   { path: '/listening', title: 'Dinleme', description: 'Listening bölümüne hazırlan', icon: Headphones, color: 'orange' },
