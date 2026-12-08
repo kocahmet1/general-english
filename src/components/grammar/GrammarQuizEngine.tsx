@@ -9,9 +9,11 @@ import {
   BookOpen,
   Check,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Headphones,
+  LayoutGrid,
   Lightbulb,
   Sparkles,
   X,
@@ -69,6 +71,13 @@ interface StoredAnswerState {
   clozeSelections?: Record<number, string>;
 }
 
+const QUIZ_TRACK_TONE: Record<GrammarLesson['track'], 'sky' | 'sage' | 'lavender' | 'apricot'> = {
+  tenses: 'sky',
+  patterns: 'sage',
+  expression: 'lavender',
+  architecture: 'apricot'
+};
+
 export function GrammarQuizEngine({
   mode,
   title,
@@ -87,6 +96,7 @@ export function GrammarQuizEngine({
   const [showHint, setShowHint] = useState(false);
   const [showRuleDrawer, setShowRuleDrawer] = useState(false);
   const [showVoiceTutor, setShowVoiceTutor] = useState(false);
+  const [showQuestionMap, setShowQuestionMap] = useState(false);
 
   // Per-question draft inputs (reset when switching questions)
   const [spotSelectedSeg, setSpotSelectedSeg] = useState<number | null>(null);
@@ -296,158 +306,241 @@ export function GrammarQuizEngine({
     return null;
   }
 
-  const answeredCount = Object.keys(answeredMap).length;
-  const progressPct = Math.round(((currentIndex + 1) / items.length) * 100);
+  const answeredEntries = Object.values(answeredMap);
+  const answeredCount = answeredEntries.length;
+  const correctSoFar = answeredEntries.filter(a => a.record.isCorrect).length;
+  const wrongSoFar = answeredCount - correctSoFar;
+  const trackTone = QUIZ_TRACK_TONE[lesson.track] || 'sky';
 
   return (
     <div
       className={`gs-quiz-shell ${showVoiceTutor ? 'with-tutor' : ''}`}
       style={{ '--quiz-accent': accentColor } as React.CSSProperties}
     >
-      {/* Top Bar */}
-      <div className="gs-quiz-topbar">
-        <div className="gs-quiz-topbar-left">
-          <button className="gs-ghost-btn" onClick={onExit}>
-            <ArrowLeft size={16} />
-            <span>{mode === 'tier' ? 'Derse Dön' : 'Gramer Merkezi'}</span>
-          </button>
-          <span className="gs-breadcrumb-sep">/</span>
-          <div className="gs-quiz-crumb">
-            <strong>{title}</strong>
-            <span>{subtitle}</span>
-          </div>
-        </div>
-
-        <div className="gs-quiz-topbar-right">
-          {ruleModule && (
-            <button
-              className={`gs-toolbar-btn ${showRuleDrawer ? 'active' : ''}`}
-              onClick={() => setShowRuleDrawer(prev => !prev)}
-            >
-              <BookOpen size={15} />
-              <span>Kurala Göz At</span>
+      {/* Unified Centered Editorial Container */}
+      <div className="gs-quiz-stage">
+        {/* Sleek Borderless Utility Header */}
+        <header className="gs-quiz-header">
+          <div className="gs-quiz-header-left">
+            <button className="gs-back-pill" onClick={onExit}>
+              <ArrowLeft size={15} />
+              <span>{mode === 'tier' ? 'Derse Dön' : 'Gramer Merkezi'}</span>
             </button>
-          )}
-          <button
-            className={`gs-toolbar-btn gs-tutor-toggle ${showVoiceTutor ? 'active' : ''}`}
-            onClick={() => setShowVoiceTutor(prev => !prev)}
-          >
-            <Headphones size={15} />
-            <span>Sesli Öğretmen</span>
-          </button>
-        </div>
-      </div>
+            <div className="gs-quiz-crumb">
+              <strong>{title}</strong>
+              <span>{subtitle}</span>
+            </div>
+          </div>
 
-      {/* Progress Strip & Step Dots */}
-      <div className="gs-quiz-progress-wrap">
-        <div className="gs-quiz-progress-bar">
-          <div className="gs-quiz-progress-fill" style={{ width: `${progressPct}%` }} />
-        </div>
-        <div className="gs-quiz-dots" role="navigation" aria-label="Soru ilerlemesi">
-          {items.map((item, idx) => {
-            const ans = answeredMap[item.exercise.id];
-            const cls = ans
-              ? ans.record.isCorrect
-                ? 'correct'
-                : 'wrong'
-              : idx === currentIndex
-              ? 'current'
-              : 'pending';
-            return (
+          <div className="gs-quiz-header-right">
+            {ruleModule && (
               <button
-                key={item.exercise.id}
-                type="button"
-                className={`gs-step-dot ${cls} ${idx === currentIndex ? 'active' : ''}`}
-                onClick={() => setCurrentIndex(idx)}
-                title={`Soru ${idx + 1}`}
+                className={`gs-soft-pill gs-tone-sky ${showRuleDrawer ? 'active' : ''}`}
+                onClick={() => setShowRuleDrawer(prev => !prev)}
               >
-                {idx + 1}
+                <BookOpen size={15} />
+                <span>Kurala Göz At</span>
               </button>
-            );
-          })}
-          <span className="gs-dots-count">
-            {answeredCount}/{items.length} cevaplandı
-          </span>
-        </div>
-      </div>
-
-      {note && (
-        <div className="gs-mixed-note-banner">
-          <Sparkles size={15} />
-          <span>
-            <strong>Öğretmen Notu:</strong> {note}
-          </span>
-        </div>
-      )}
-
-      {/* Collapsible Rule Reference Drawer */}
-      {showRuleDrawer && ruleModule && (
-        <div className="gs-rule-drawer">
-          <div className="gs-rule-drawer-head">
-            <span>
-              <BookOpen size={15} /> İlgili Ders Kuralı — {lesson.title}
-            </span>
+            )}
             <button
-              className="gs-icon-close"
-              onClick={() => setShowRuleDrawer(false)}
-              aria-label="Kural çekmecesini kapat"
+              className={`gs-soft-pill gs-tone-lavender ${showVoiceTutor ? 'active' : ''}`}
+              onClick={() => setShowVoiceTutor(prev => !prev)}
             >
-              <X size={16} />
+              <Headphones size={15} />
+              <span>Sesli Öğretmen</span>
             </button>
           </div>
-          <div className="gs-rule-drawer-body">
-            <LessonModuleView module={ruleModule} compact={true} />
-          </div>
-        </div>
-      )}
+        </header>
 
-      {/* Main Split Workspace */}
-      <div className="gs-quiz-workspace">
-        <div className="gs-quiz-main">
-          <article className="gs-question-card">
-            {mode === 'mixed' && (
-              <div
-                className="gs-mixed-topic-banner"
-                style={{ '--topic-accent': lesson.accentColor } as React.CSSProperties}
-              >
-                <span className="gs-mixed-topic-icon">
-                  <GrammarIcon name={lesson.iconName} size={16} />
-                </span>
-                <div className="gs-mixed-topic-copy">
-                  <span className="gs-mixed-topic-kicker">Konu</span>
-                  <strong>{lesson.title}</strong>
-                  <span className="gs-mixed-topic-tr">· {lesson.turkishTitle}</span>
+        {/* Sleek Single-Line Segmented Progress Strip + Optional Question Map */}
+        <div className="gs-quiz-progress-card">
+          <div className="gs-progress-meta-row">
+            <div className="gs-progress-left">
+              <span className="gs-progress-current">
+                Soru <strong>{currentIndex + 1}</strong> / {items.length}
+              </span>
+              {answeredCount > 0 ? (
+                <div className="gs-live-tally">
+                  <span className="gs-tally-pill good">
+                    <Check size={12} /> {correctSoFar}
+                  </span>
+                  {wrongSoFar > 0 && (
+                    <span className="gs-tally-pill bad">
+                      <X size={12} /> {wrongSoFar}
+                    </span>
+                  )}
                 </div>
-                <span className="gs-mixed-tier-badge">Kademe {exercise.tier}</span>
-              </div>
-            )}
-
-            {/* Meta Badges */}
-            <div className="gs-q-meta">
-              <div className="gs-q-meta-left">
-                <span className="gs-q-index">
-                  Soru {currentIndex + 1} / {items.length}
-                </span>
-                <span className="gs-type-chip">{EXERCISE_TYPE_LABELS[exercise.type]}</span>
-                <span className="gs-cefr-chip">{exercise.cefr}</span>
-                {mode === 'mistake-drill' && (
-                  <span className="gs-drill-topic-chip">{lesson.title}</span>
-                )}
-              </div>
-
-              {!isAnswered && (
-                <button
-                  type="button"
-                  className={`gs-hint-btn ${showHint ? 'active' : ''}`}
-                  onClick={() => setShowHint(prev => !prev)}
-                >
-                  <Lightbulb size={15} />
-                  <span>{showHint ? 'İpucunu Gizle' : 'İpucu'}</span>
-                </button>
+              ) : (
+                <span className="gs-progress-sub">0/{items.length} cevaplandı</span>
               )}
             </div>
 
-            {showHint && !isAnswered && (
+            <button
+              type="button"
+              className={`gs-map-toggle ${showQuestionMap ? 'open' : ''}`}
+              onClick={() => setShowQuestionMap(prev => !prev)}
+            >
+              <LayoutGrid size={14} />
+              <span>Soru Haritası</span>
+              <ChevronDown size={14} />
+            </button>
+          </div>
+
+          {/* Continuous Clickable Segmented Ribbon (clean for both 9 and 31+ questions!) */}
+          <div
+            className="gs-seg-ribbon"
+            role="navigation"
+            aria-label="Soru ilerleme çubuğu"
+          >
+            {items.map((item, idx) => {
+              const ans = answeredMap[item.exercise.id];
+              const stateCls = ans
+                ? ans.record.isCorrect
+                  ? 'correct'
+                  : 'wrong'
+                : idx === currentIndex
+                ? 'current'
+                : 'pending';
+              return (
+                <button
+                  key={item.exercise.id}
+                  type="button"
+                  className={`gs-seg-bar ${stateCls} ${idx === currentIndex ? 'active' : ''}`}
+                  onClick={() => setCurrentIndex(idx)}
+                  title={`Soru ${idx + 1} — ${item.lesson.title}`}
+                  aria-label={`Soru ${idx + 1}`}
+                />
+              );
+            })}
+          </div>
+
+          {/* Expandable Numbered Question Map */}
+          {showQuestionMap && (
+            <div className="gs-question-map-drawer">
+              {items.map((item, idx) => {
+                const ans = answeredMap[item.exercise.id];
+                const cls = ans
+                  ? ans.record.isCorrect
+                    ? 'correct'
+                    : 'wrong'
+                  : idx === currentIndex
+                  ? 'current'
+                  : 'pending';
+                return (
+                  <button
+                    key={item.exercise.id}
+                    type="button"
+                    className={`gs-step-dot ${cls} ${idx === currentIndex ? 'active' : ''}`}
+                    onClick={() => {
+                      setCurrentIndex(idx);
+                      setShowQuestionMap(false);
+                    }}
+                    title={`Soru ${idx + 1} · ${item.lesson.title}`}
+                  >
+                    {idx + 1}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {note && (
+          <div className="gs-mixed-note-banner">
+            <Sparkles size={15} />
+            <span>
+              <strong>Öğretmen Notu:</strong> {note}
+            </span>
+          </div>
+        )}
+
+        {/* Collapsible Rule Reference Drawer */}
+        {showRuleDrawer && ruleModule && (
+          <div className="gs-rule-drawer">
+            <div className="gs-rule-drawer-head">
+              <span>
+                <BookOpen size={15} /> İlgili Ders Kuralı — {lesson.title}
+              </span>
+              <button
+                className="gs-icon-close"
+                onClick={() => setShowRuleDrawer(false)}
+                aria-label="Kural çekmecesini kapat"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div className="gs-rule-drawer-body">
+              <LessonModuleView module={ruleModule} compact={true} />
+            </div>
+          </div>
+        )}
+
+        {/* Main Split Workspace */}
+        <div className="gs-quiz-workspace">
+          <div className="gs-quiz-main">
+            <article className={`gs-question-card gs-tone-${trackTone}`}>
+              {/* Full-Bleed Subdued Pastel Topic Band */}
+              {mode !== 'tier' ? (
+                <div className={`gs-q-card-band gs-tone-${trackTone}`}>
+                  <span className="gs-band-icon">
+                    <GrammarIcon name={lesson.iconName} size={18} />
+                  </span>
+                  <div className="gs-band-copy">
+                    <div className="gs-band-title-row">
+                      <span className="gs-band-kicker">KONU</span>
+                      <strong>{lesson.title}</strong>
+                    </div>
+                    <span className="gs-band-tr">{lesson.turkishTitle}</span>
+                  </div>
+                  <div className="gs-band-pills">
+                    <span className="gs-band-pill">Kademe {exercise.tier}</span>
+                    <span className="gs-band-pill cefr">{exercise.cefr}</span>
+                  </div>
+                </div>
+              ) : (
+                <div className={`gs-q-card-band compact gs-tone-${trackTone}`}>
+                  <div className="gs-q-meta-left">
+                    <span className="gs-band-pill">{EXERCISE_TYPE_LABELS[exercise.type]}</span>
+                    <span className="gs-band-pill cefr">{exercise.cefr}</span>
+                  </div>
+                  {!isAnswered && (
+                    <button
+                      type="button"
+                      className={`gs-hint-btn ${showHint ? 'active' : ''}`}
+                      onClick={() => setShowHint(prev => !prev)}
+                    >
+                      <Lightbulb size={14} />
+                      <span>{showHint ? 'İpucunu Gizle' : 'İpucu'}</span>
+                    </button>
+                  )}
+                </div>
+              )}
+
+              {/* Airy Card Body */}
+              <div className="gs-q-card-inner">
+                {mode !== 'tier' && (
+                  <div className="gs-q-meta">
+                    <div className="gs-q-meta-left">
+                      <span className="gs-q-index">
+                        Soru {currentIndex + 1} / {items.length}
+                      </span>
+                      <span className="gs-type-chip">{EXERCISE_TYPE_LABELS[exercise.type]}</span>
+                    </div>
+
+                    {!isAnswered && (
+                      <button
+                        type="button"
+                        className={`gs-hint-btn ${showHint ? 'active' : ''}`}
+                        onClick={() => setShowHint(prev => !prev)}
+                      >
+                        <Lightbulb size={14} />
+                        <span>{showHint ? 'İpucunu Gizle' : 'İpucu'}</span>
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                {showHint && !isAnswered && (
               <div className="gs-hint-box">
                 <Lightbulb size={16} />
                 <span>{exercise.hint}</span>
@@ -559,69 +652,71 @@ export function GrammarQuizEngine({
                 )}
               </div>
             )}
-          </article>
+              </div>
+            </article>
 
-          {/* Bottom Navigation Bar */}
-          <div className="gs-quiz-nav">
-            <button
-              type="button"
-              className="gs-secondary-btn"
-              onClick={() => setCurrentIndex(prev => Math.max(0, prev - 1))}
-              disabled={currentIndex === 0}
-            >
-              <ChevronLeft size={16} />
-              <span>Önceki</span>
-            </button>
+            {/* Bottom Navigation Bar */}
+            <div className="gs-quiz-nav">
+              <button
+                type="button"
+                className="gs-secondary-btn"
+                onClick={() => setCurrentIndex(prev => Math.max(0, prev - 1))}
+                disabled={currentIndex === 0}
+              >
+                <ChevronLeft size={16} />
+                <span>Önceki</span>
+              </button>
 
-            <div className="gs-shortcut-hint">
-              {isAnswered
-                ? 'Devam etmek için Enter tuşuna basabilirsin'
-                : exercise.type === 'mcq' || exercise.type === 'contrast'
-                ? 'Hızlı seçim: 1–4 tuşları'
-                : ''}
+              <div className="gs-shortcut-hint">
+                {isAnswered
+                  ? 'Devam: Enter'
+                  : exercise.type === 'mcq' || exercise.type === 'contrast'
+                  ? 'Kısayol: 1–4 tuşları'
+                  : ''}
+              </div>
+
+              {currentIndex < items.length - 1 ? (
+                <button
+                  type="button"
+                  className="gs-accent-btn"
+                  onClick={handleNextOrFinish}
+                >
+                  <span>Sonraki Soru</span>
+                  <ChevronRight size={16} />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="gs-finish-btn"
+                  onClick={handleNextOrFinish}
+                  disabled={!allAnswered}
+                  title={allAnswered ? 'Sonuçları gör' : 'Bitirmek için tüm soruları cevapla'}
+                >
+                  <Award size={16} />
+                  <span>{allAnswered ? 'Sonuçları Gör' : `Kalan: ${items.length - answeredCount}`}</span>
+                </button>
+              )}
             </div>
-
-            {currentIndex < items.length - 1 ? (
-              <button
-                type="button"
-                className="gs-accent-btn"
-                onClick={handleNextOrFinish}
-              >
-                <span>Sonraki Soru</span>
-                <ChevronRight size={16} />
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="gs-finish-btn"
-                onClick={handleNextOrFinish}
-                disabled={!allAnswered}
-                title={allAnswered ? 'Sonuçları gör' : 'Bitirmek için tüm soruları cevapla'}
-              >
-                <Award size={16} />
-                <span>{allAnswered ? 'Sonuçları Gör' : `Kalan: ${items.length - answeredCount}`}</span>
-              </button>
-            )}
           </div>
-        </div>
 
-        {/* Inline Split-Screen VoiceTutor */}
-        {showVoiceTutor && (
-          <aside className="gs-tutor-rail">
-            <VoiceTutor
-              key={exercise.id}
-              isOpen={true}
-              onClose={() => setShowVoiceTutor(false)}
-              mode="question"
-              questionText={getExercisePromptSummary(exercise)}
-              explanation={exercise.explanation}
-              studentAnswer={stored?.record.userAnswerSummary || ''}
-              correctAnswer={getExerciseCorrectAnswerSummary(exercise)}
-              autoStart={false}
-              inline={true}
-            />
-          </aside>
-        )}
+          {/* Inline Split-Screen VoiceTutor */}
+          {showVoiceTutor && (
+            <aside className="gs-tutor-rail">
+              <VoiceTutor
+                key={exercise.id}
+                isOpen={true}
+                onClose={() => setShowVoiceTutor(false)}
+                mode="question"
+                questionText={getExercisePromptSummary(exercise)}
+                explanation={exercise.explanation}
+                studentAnswer={stored?.record.userAnswerSummary || ''}
+                correctAnswer={getExerciseCorrectAnswerSummary(exercise)}
+                autoStart={false}
+                inline={true}
+              />
+            </aside>
+          )}
+        </div>
       </div>
     </div>
   );
