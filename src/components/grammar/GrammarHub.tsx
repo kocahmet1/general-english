@@ -157,7 +157,7 @@ export function GrammarHub({
         </div>
 
         <div className="gs-hero-metrics">
-          <div className="gs-metric-card">
+          <div className="gs-metric-card gs-tone-sky">
             <div className="gs-metric-icon gs-icon-blue">
               <CheckCircle2 size={18} />
             </div>
@@ -173,7 +173,7 @@ export function GrammarHub({
             </div>
           </div>
 
-          <div className="gs-metric-card">
+          <div className="gs-metric-card gs-tone-sage">
             <div className="gs-metric-icon gs-icon-emerald">
               <TrendingUp size={18} />
             </div>
@@ -184,7 +184,7 @@ export function GrammarHub({
             </div>
           </div>
 
-          <div className="gs-metric-card">
+          <div className="gs-metric-card gs-tone-apricot">
             <div className="gs-metric-icon gs-icon-amber">
               <Flame size={18} />
             </div>
@@ -198,7 +198,7 @@ export function GrammarHub({
             </div>
           </div>
 
-          <div className="gs-metric-card">
+          <div className="gs-metric-card gs-tone-lavender">
             <div className="gs-metric-icon gs-icon-violet">
               <Award size={18} />
             </div>
