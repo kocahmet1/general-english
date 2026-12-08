@@ -1705,5 +1705,220 @@ In my view, the biggest obstacle to cooler, lower-energy buildings is not a lack
       }
     ],
     createdAt: new Date('2026-11-30')
+  },
+  {
+    id: 'ielts_9',
+    title: "A Frozen Bank for the World's Seeds",
+    topic: 'Science & Food',
+    difficulty: 'Intermediate',
+    format: 'ielts',
+    labelParagraphs: true,
+    wordCount: 539,
+    estimatedTime: 20,
+    passage: `Far inside the Arctic Circle, on a remote Norwegian island called Spitsbergen, a concrete doorway sticks out of a snow-covered hillside. Behind that doorway lies a long tunnel cut deep into a frozen mountain. This is the Svalbard Global Seed Vault, which opened in 2008 to protect the world's food supply. Inside its cold underground rooms sit boxes containing more than a million samples of crop seeds, including thousands of kinds of wheat, rice, beans and maize sent by countries all over the planet.
+
+Why does the world need a seed vault? Around the globe, there are already more than a thousand smaller seed banks that store local varieties of crops. These varieties matter because a rare type of wheat or rice might resist a new plant disease or survive a dry summer. However, ordinary seed banks are vulnerable to floods, power cuts, fires and war. The Svalbard vault works like a safety deposit box in a bank: countries send spare copies of their seeds to Norway, and only the country that owns a box has the right to open it or ask for its seeds back.
+
+Spitsbergen was chosen carefully for this job. The island lies about 1,300 kilometres from the North Pole and has no earthquakes or volcanoes. Even better, the mountain is permanently frozen rock known as permafrost. Normally, electric cooling machines keep the storage rooms at minus eighteen degrees Celsius, a temperature at which many seeds can stay alive for hundreds of years. If the electricity ever fails, the surrounding frozen rock will keep the seeds cold for months, giving engineers plenty of time to repair the system.
+
+For its first seven years, the vault only received seeds and never sent any back. That changed in 2015, when researchers working on crops for dry regions asked to withdraw their samples. Their main seed bank in Aleppo, Syria, had been badly damaged during the war, making it impossible to reach the original collection. Thanks to the backup copies stored in Svalbard, the scientists were able to grow new plants in Lebanon and Morocco, harvest fresh seeds, and send a fresh set back to Norway a few years later.
+
+Despite its remote location, the vault is not completely safe from climate change. In 2016, after an unusually warm and wet autumn, melted snow and rainwater flooded the entrance tunnel and froze into solid ice. None of the seeds were harmed, because the water stopped well short of the storage rooms, which sit 120 metres inside the mountain. Even so, the Norwegian government spent millions of euros rebuilding the tunnel with waterproof walls and moving electrical equipment outside, where it produces no heat inside the rock.
+
+The Svalbard vault also has clear limits. It is built for dry seeds, so it cannot store crops that are normally grown from roots, cuttings or fresh fruit rather than dried seeds, such as bananas, apples and potatoes. Those plants have to be kept alive in special fields or laboratories instead. Still, as extreme weather becomes more common, farmers and scientists agree that protecting crop diversity has never been more important. A single frozen mountain cannot feed the world on its own, but it offers a vital insurance policy for the future.`,
+    questionGroups: [
+      {
+        id: 'mc',
+        instructions: 'Choose the correct letter, A, B, C or D.',
+        tip: 'Önce soruyu okuyup metinde ilgili paragrafı bulun, sonra dört seçeneği tek tek metinle karşılaştırın. Doğru seçenek çoğu zaman metindeki fikri farklı kelimelerle anlatır.'
+      },
+      {
+        id: 'tfng',
+        instructions: TFNG_INSTRUCTIONS,
+        tip: TFNG_TIP
+      },
+      {
+        id: 'short',
+        instructions:
+          'Answer the questions below. Choose NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer.',
+        tip: 'Soru kelimesine (what, which, how far, where) bakarak ne tür bir bilgi arandığını belirleyin. Kelimeleri metinden aynen alın; en fazla iki kelime ve/veya bir sayı yazın. Bu sorular metindeki sırayı takip eder.',
+        maxWords: 2,
+        allowNumber: true
+      }
+    ],
+    questions: [
+      {
+        id: 1,
+        groupId: 'mc',
+        questionText: 'Why are rare local varieties of crops worth keeping?',
+        questionType: 'multiple_choice',
+        options: [
+          { letter: 'A', text: 'They usually grow faster than modern crops.' },
+          { letter: 'B', text: 'They are cheaper for farmers to buy.' },
+          { letter: 'C', text: 'They may survive dry weather or new plant diseases.' },
+          { letter: 'D', text: 'They taste better than ordinary wheat and rice.' }
+        ],
+        correctAnswer: 'C',
+        evidence: 'a rare type of wheat or rice might resist a new plant disease or survive a dry summer',
+        explanation: 'Paragraph B explains that rare varieties matter because they "might resist a new plant disease or survive a dry summer". Growing speed, price and taste are never mentioned.'
+      },
+      {
+        id: 2,
+        groupId: 'mc',
+        questionText: 'Why is the vault compared to a safety deposit box in a bank?',
+        questionType: 'multiple_choice',
+        options: [
+          { letter: 'A', text: 'Countries have to pay a high fee to store their seeds there.' },
+          { letter: 'B', text: 'Only the country that owns a box can open it or ask for its seeds back.' },
+          { letter: 'C', text: 'Armed guards watch the entrance tunnel day and night.' },
+          { letter: 'D', text: 'Countries can freely borrow seeds from any other box.' }
+        ],
+        correctAnswer: 'B',
+        evidence: 'only the country that owns a box has the right to open it or ask for its seeds back',
+        explanation: 'Paragraph B explains the comparison right after the colon: countries send spare copies, and "only the country that owns a box has the right to open it or ask for its seeds back".'
+      },
+      {
+        id: 3,
+        groupId: 'mc',
+        questionText: 'Why was Spitsbergen a good location for the seed vault?',
+        questionType: 'multiple_choice',
+        options: [
+          { letter: 'A', text: "It is close to Europe's largest farming regions." },
+          { letter: 'B', text: 'It receives almost no rain or snow during the year.' },
+          { letter: 'C', text: 'It already had an empty mine ready to use.' },
+          { letter: 'D', text: 'It has permanently frozen rock and no earthquakes or volcanoes.' }
+        ],
+        correctAnswer: 'D',
+        evidence: 'has no earthquakes or volcanoes. Even better, the mountain is permanently frozen rock known as permafrost.',
+        explanation: 'Paragraph C gives two key reasons Spitsbergen was chosen: it "has no earthquakes or volcanoes" and the mountain is "permanently frozen rock known as permafrost".'
+      },
+      {
+        id: 4,
+        groupId: 'mc',
+        questionText: 'What did the Norwegian government do after water flooded the entrance tunnel in 2016?',
+        questionType: 'multiple_choice',
+        options: [
+          { letter: 'A', text: 'It rebuilt the tunnel with waterproof walls and moved electrical equipment outside.' },
+          { letter: 'B', text: 'It moved the seed boxes to a higher mountain nearby.' },
+          { letter: 'C', text: 'It replaced the damaged seeds from other seed banks.' },
+          { letter: 'D', text: 'It stopped accepting new seeds for several years.' }
+        ],
+        correctAnswer: 'A',
+        evidence: 'rebuilding the tunnel with waterproof walls and moving electrical equipment outside',
+        explanation: 'Paragraph E says none of the seeds were harmed, but the government spent millions of euros "rebuilding the tunnel with waterproof walls and moving electrical equipment outside".'
+      },
+      {
+        id: 5,
+        groupId: 'tfng',
+        questionText: 'The Svalbard Global Seed Vault stores over one million seed samples.',
+        questionType: 'true_false_not_given',
+        answerFormat: 'tfng',
+        options: [],
+        correctAnswer: 'TRUE',
+        evidence: 'containing more than a million samples of crop seeds',
+        explanation: 'TRUE. Paragraph A says the boxes hold "more than a million samples of crop seeds". "More than a million" = "over one million".'
+      },
+      {
+        id: 6,
+        groupId: 'tfng',
+        questionText: 'If the electricity fails, the seeds in the vault will warm up within a few days.',
+        questionType: 'true_false_not_given',
+        answerFormat: 'tfng',
+        options: [],
+        correctAnswer: 'FALSE',
+        evidence: 'If the electricity ever fails, the surrounding frozen rock will keep the seeds cold for months',
+        explanation: 'FALSE. Paragraph C states that if the electricity fails, "the surrounding frozen rock will keep the seeds cold for months", not warm up within days.'
+      },
+      {
+        id: 7,
+        groupId: 'tfng',
+        questionText: 'The researchers from Aleppo had to pay a fee to take their seeds out of the vault.',
+        questionType: 'true_false_not_given',
+        answerFormat: 'tfng',
+        options: [],
+        correctAnswer: 'NOT GIVEN',
+        evidence: 'researchers working on crops for dry regions asked to withdraw their samples',
+        explanation: 'NOT GIVEN. Paragraph D describes how the researchers withdrew their backup samples in 2015, but it says nothing about paying a fee.'
+      },
+      {
+        id: 8,
+        groupId: 'tfng',
+        questionText: 'After growing new plants from the backup seeds, the scientists later returned fresh seeds to Norway.',
+        questionType: 'true_false_not_given',
+        answerFormat: 'tfng',
+        options: [],
+        correctAnswer: 'TRUE',
+        evidence: 'harvest fresh seeds, and send a fresh set back to Norway a few years later',
+        explanation: 'TRUE. Paragraph D: the scientists were able to grow new plants, "harvest fresh seeds, and send a fresh set back to Norway a few years later".'
+      },
+      {
+        id: 9,
+        groupId: 'tfng',
+        questionText: 'All major food crops can be kept safely inside the Svalbard vault.',
+        questionType: 'true_false_not_given',
+        answerFormat: 'tfng',
+        options: [],
+        correctAnswer: 'FALSE',
+        evidence: 'it cannot store crops that are normally grown from roots, cuttings or fresh fruit rather than dried seeds, such as bananas, apples and potatoes',
+        explanation: 'FALSE. Paragraph F explains that the vault "cannot store crops that are normally grown from roots, cuttings or fresh fruit rather than dried seeds, such as bananas, apples and potatoes".'
+      },
+      {
+        id: 10,
+        groupId: 'short',
+        questionText: 'In what year did the Svalbard Global Seed Vault open?',
+        questionType: 'short_answer',
+        answerFormat: 'text',
+        options: [],
+        correctAnswer: '2008',
+        evidence: 'This is the Svalbard Global Seed Vault, which opened in 2008',
+        explanation: 'Paragraph A states that the Svalbard Global Seed Vault "opened in 2008".'
+      },
+      {
+        id: 11,
+        groupId: 'short',
+        questionText: 'What is the permanently frozen rock inside the mountain called?',
+        questionType: 'short_answer',
+        answerFormat: 'text',
+        options: [],
+        correctAnswer: 'permafrost',
+        evidence: 'the mountain is permanently frozen rock known as permafrost',
+        explanation: 'Paragraph C: "the mountain is permanently frozen rock known as permafrost". "Known as" introduces the exact term.'
+      },
+      {
+        id: 12,
+        groupId: 'short',
+        questionText: 'In which city was the damaged seed bank that first withdrew seeds in 2015?',
+        questionType: 'short_answer',
+        answerFormat: 'text',
+        options: [],
+        correctAnswer: 'Aleppo',
+        acceptedAnswers: ['Aleppo, Syria'],
+        evidence: 'Their main seed bank in Aleppo, Syria, had been badly damaged during the war',
+        explanation: 'Paragraph D: "Their main seed bank in Aleppo, Syria, had been badly damaged during the war". The question asks for the city: "Aleppo".'
+      },
+      {
+        id: 13,
+        groupId: 'short',
+        questionText: 'How far inside the mountain are the storage rooms located?',
+        questionType: 'short_answer',
+        answerFormat: 'text',
+        options: [],
+        correctAnswer: '120 metres',
+        evidence: 'the storage rooms, which sit 120 metres inside the mountain',
+        explanation: 'Paragraph E: "the storage rooms, which sit 120 metres inside the mountain". Copy the exact spelling from the passage ("metres").'
+      },
+      {
+        id: 14,
+        groupId: 'short',
+        questionText: 'Besides special fields, where are crops like bananas and potatoes kept alive?',
+        questionType: 'short_answer',
+        answerFormat: 'text',
+        options: [],
+        correctAnswer: 'laboratories',
+        evidence: 'Those plants have to be kept alive in special fields or laboratories instead.',
+        explanation: 'Paragraph F: "Those plants have to be kept alive in special fields or laboratories instead." Since "special fields" is already in the question, the answer is "laboratories".'
+      }
+    ],
+    createdAt: new Date('2026-12-08')
   }
 ];
