@@ -1920,5 +1920,219 @@ The Svalbard vault also has clear limits. It is built for dry seeds, so it canno
       }
     ],
     createdAt: new Date('2026-12-08')
+  },
+  {
+    id: 'ielts_10',
+    title: 'The Story of Braille',
+    topic: 'History & Communication',
+    difficulty: 'Intermediate',
+    format: 'ielts',
+    labelParagraphs: true,
+    wordCount: 619,
+    estimatedTime: 20,
+    passage: `In 1812, a three-year-old boy named Louis Braille was playing in his father's leather workshop near Paris when he accidentally injured one eye with a sharp tool. An infection soon spread to his other eye, leaving him completely blind by the age of five. Even so, Louis was bright and determined to learn, and at ten he won a place at a special school for blind children in Paris. There, students were taught to read books with large raised letters pressed into thick paper. However, the system had serious drawbacks: the books were huge, expensive and very slow to read, because fingers had to trace the shape of every letter one by one.
+
+The breakthrough came in 1821, when a former French army officer called Charles Barbier visited the school. Barbier had invented a system known as 'night writing', originally designed so that soldiers could read silent messages in the dark without lighting a lamp that might alert the enemy. Instead of ordinary letters, his code used raised dots punched into cardboard to represent sounds. The students were excited by the idea, yet Barbier's version was difficult to learn: each symbol used up to twelve dots arranged in two tall columns, which was too large to fit neatly under a single fingertip.
+
+Louis Braille, still only a teenager, realised that the idea of raised dots was brilliant, even if Barbier's version was too complicated. Over the next three years, working in his spare time, he simplified the code completely. Instead of twelve dots representing sounds, Braille reduced each cell to just six dots arranged in two columns of three. A reader could feel the entire pattern with a single touch of one finger, without moving it up and down. By changing which of the six dots were raised, Braille created sixty-three combinations – enough for every letter of the alphabet, punctuation marks, numbers, and later even musical notes.
+
+Braille published his system in 1829, when he was twenty years old, and soon became a teacher at the same school. His students picked up the six-dot code quickly and loved it, not least because they could also write it themselves using a simple pointed tool and a metal guide. Yet for years, many sighted teachers and school directors refused to accept it. They worried that a code so different from ordinary printed letters would cut blind people off from the rest of society, and one director even banned students from using it in class. Sadly, Louis Braille died in 1852, two years before his own school officially adopted his system.
+
+After Braille's death, his invention gradually spread across Europe and then around the world. Because the six-dot grid is so flexible, educators were able to adapt it to almost every written language, including Greek, Arabic, Chinese and Japanese, as well as mathematics and science symbols. Over time, special typewriters and printing presses made braille books far quicker to produce, and public places began adding braille labels to lift buttons, medicine packets and bank notes so that blind people could navigate everyday life more independently.
+
+Today, some people wonder whether braille is still necessary, now that smartphones and computers can read text aloud automatically. Listening to audio books and screen readers is certainly convenient, and far fewer blind children learn braille than in the past. Nevertheless, literacy experts argue that hearing a text is not the same as reading it. Braille allows people to see how words are spelled, study maths or foreign languages carefully, and read silently at their own pace. Modern electronic braille displays, which raise and lower tiny pins to match the words on a screen, are now helping Louis Braille's two-hundred-year-old code stay relevant in the digital age.`,
+    questionGroups: [
+      {
+        id: 'headings',
+        instructions:
+          'The passage has six paragraphs, A–F. Choose the correct heading for paragraphs B–F from the list of headings below. There are more headings than paragraphs, so you will not use them all.',
+        tip: 'Her paragrafın bütün olarak ana fikrini bulun; özellikle ilk ve son cümlelere dikkat edin. Paragrafta geçen tek bir kelimeyi tekrar eden başlıklar genelde çeldiricidir.',
+        optionsTitle: 'List of Headings',
+        example: { prompt: 'Paragraph A', answer: 'iii' },
+        options: [
+          { letter: 'i', text: 'A military idea that was too complex for fingertips' },
+          { letter: 'ii', text: 'Why braille still matters in a world of spoken technology' },
+          { letter: 'iii', text: 'A difficult early way of reading for blind students' },
+          { letter: 'iv', text: 'How braille spread into new languages and daily life' },
+          { letter: 'v', text: 'A simpler pattern designed by a teenage student' },
+          { letter: 'vi', text: 'Why modern computers can no longer work with braille' },
+          { letter: 'vii', text: 'Early enthusiasm from pupils, but resistance from adults' },
+          { letter: 'viii', text: 'How Louis Braille became rich from his invention' }
+        ]
+      },
+      {
+        id: 'tfng',
+        instructions: TFNG_INSTRUCTIONS,
+        tip: TFNG_TIP
+      },
+      {
+        id: 'summary',
+        instructions: 'Complete the summary using the list of words, A–I, below.',
+        tip: 'Önce her boşluğa ne tür bir kelime (isim, sıfat, zarf, fiil) gerektiğini belirleyin ve kutudaki yalnızca o türdeki kelimeleri inceleyin. Kutuda fazladan ve zıt anlamlı kelimeler vardır; anlamı metnin son paragrafıyla doğrulayın.',
+        optionsTitle: 'List of Words',
+        wordBox: true,
+        options: [
+          { letter: 'A', text: 'spelled' },
+          { letter: 'B', text: 'fewer' },
+          { letter: 'C', text: 'louder' },
+          { letter: 'D', text: 'pins' },
+          { letter: 'E', text: 'more' },
+          { letter: 'F', text: 'useful' },
+          { letter: 'G', text: 'silently' },
+          { letter: 'H', text: 'expensive' },
+          { letter: 'I', text: 'buttons' }
+        ],
+        summaryTitle: 'Braille in the digital age',
+        summary:
+          "Because smartphones and computers can now read text aloud, [[10]] blind children learn braille today than in the past. However, experts point out that listening is not the same as reading. Braille helps people to read [[11]] at their own speed and to see how words are [[12]]. Electronic braille displays use moving [[13]] to show words from a screen, helping Louis Braille's invention stay [[14]] today."
+      }
+    ],
+    questions: [
+      {
+        id: 1,
+        groupId: 'headings',
+        questionText: 'Paragraph B',
+        questionType: 'matching_headings',
+        options: [],
+        correctAnswer: 'i',
+        evidence: 'each symbol used up to twelve dots arranged in two tall columns, which was too large to fit neatly under a single fingertip',
+        explanation: "Paragraph B describes Charles Barbier's army 'night writing' system and explains why its twelve-dot symbols were too large and complicated to feel under a single fingertip."
+      },
+      {
+        id: 2,
+        groupId: 'headings',
+        questionText: 'Paragraph C',
+        questionType: 'matching_headings',
+        options: [],
+        correctAnswer: 'v',
+        evidence: 'Louis Braille, still only a teenager, realised that the idea of raised dots was brilliant, even if Barbier\'s version was too complicated.',
+        explanation: 'Paragraph C explains how Louis Braille, while still a teenager, simplified the twelve-dot code into a six-dot cell that could be felt in a single touch.'
+      },
+      {
+        id: 3,
+        groupId: 'headings',
+        questionText: 'Paragraph D',
+        questionType: 'matching_headings',
+        options: [],
+        correctAnswer: 'vii',
+        evidence: 'His students picked up the six-dot code quickly and loved it',
+        explanation: 'Paragraph D contrasts how quickly students learned and loved the code with how sighted teachers and school directors resisted and even banned it.'
+      },
+      {
+        id: 4,
+        groupId: 'headings',
+        questionText: 'Paragraph E',
+        questionType: 'matching_headings',
+        options: [],
+        correctAnswer: 'iv',
+        evidence: 'educators were able to adapt it to almost every written language, including Greek, Arabic, Chinese and Japanese',
+        explanation: 'Paragraph E explains how braille spread globally into many languages and entered everyday life on lift buttons, medicine packets and bank notes.'
+      },
+      {
+        id: 5,
+        groupId: 'headings',
+        questionText: 'Paragraph F',
+        questionType: 'matching_headings',
+        options: [],
+        correctAnswer: 'ii',
+        evidence: 'Nevertheless, literacy experts argue that hearing a text is not the same as reading it.',
+        explanation: 'Paragraph F explains why braille remains valuable even when smartphones and screen readers can read text aloud. Heading vi is the opposite of what the paragraph says about electronic braille displays.'
+      },
+      {
+        id: 6,
+        groupId: 'tfng',
+        questionText: 'Barbier originally created his dot system so soldiers could read messages without using light.',
+        questionType: 'true_false_not_given',
+        answerFormat: 'tfng',
+        options: [],
+        correctAnswer: 'TRUE',
+        evidence: 'originally designed so that soldiers could read silent messages in the dark without lighting a lamp that might alert the enemy',
+        explanation: 'TRUE. Paragraph B says Barbier\'s system was "originally designed so that soldiers could read silent messages in the dark without lighting a lamp".'
+      },
+      {
+        id: 7,
+        groupId: 'tfng',
+        questionText: "In Louis Braille's system, readers had to move their finger up and down to feel each symbol.",
+        questionType: 'true_false_not_given',
+        answerFormat: 'tfng',
+        options: [],
+        correctAnswer: 'FALSE',
+        evidence: 'A reader could feel the entire pattern with a single touch of one finger, without moving it up and down.',
+        explanation: 'FALSE. Paragraph C explicitly states that readers could feel the whole pattern "with a single touch of one finger, without moving it up and down".'
+      },
+      {
+        id: 8,
+        groupId: 'tfng',
+        questionText: 'Louis Braille did not live to see his own school officially adopt his system.',
+        questionType: 'true_false_not_given',
+        answerFormat: 'tfng',
+        options: [],
+        correctAnswer: 'TRUE',
+        evidence: 'Sadly, Louis Braille died in 1852, two years before his own school officially adopted his system.',
+        explanation: 'TRUE. Paragraph D states that Louis Braille died in 1852, "two years before his own school officially adopted his system".'
+      },
+      {
+        id: 9,
+        groupId: 'tfng',
+        questionText: 'Japanese was the first non-European language to adapt the braille alphabet.',
+        questionType: 'true_false_not_given',
+        answerFormat: 'tfng',
+        options: [],
+        correctAnswer: 'NOT GIVEN',
+        evidence: 'including Greek, Arabic, Chinese and Japanese',
+        explanation: 'NOT GIVEN. Paragraph E mentions Greek, Arabic, Chinese and Japanese as languages braille was adapted to, but never says which non-European language was first.'
+      },
+      {
+        id: 10,
+        groupId: 'summary',
+        questionText: 'Because smartphones and computers can now read text aloud, ________ blind children learn braille today than in the past.',
+        questionType: 'summary_completion',
+        options: [],
+        correctAnswer: 'B',
+        evidence: 'far fewer blind children learn braille than in the past',
+        explanation: 'Paragraph F: "far fewer blind children learn braille than in the past". "More" (E) is the opposite of what the passage says.'
+      },
+      {
+        id: 11,
+        groupId: 'summary',
+        questionText: 'Braille helps people to read ________ at their own speed.',
+        questionType: 'summary_completion',
+        options: [],
+        correctAnswer: 'G',
+        evidence: 'and read silently at their own pace',
+        explanation: 'Paragraph F: braille allows people to "read silently at their own pace". "At their own speed" = "at their own pace".'
+      },
+      {
+        id: 12,
+        groupId: 'summary',
+        questionText: 'Braille helps people to see how words are ________.',
+        questionType: 'summary_completion',
+        options: [],
+        correctAnswer: 'A',
+        evidence: 'Braille allows people to see how words are spelled',
+        explanation: 'Paragraph F: "Braille allows people to see how words are spelled". After "are", we need a past participle ("spelled").'
+      },
+      {
+        id: 13,
+        groupId: 'summary',
+        questionText: 'Electronic braille displays use moving ________ to show words from a screen.',
+        questionType: 'summary_completion',
+        options: [],
+        correctAnswer: 'D',
+        evidence: 'Modern electronic braille displays, which raise and lower tiny pins to match the words on a screen',
+        explanation: 'Paragraph F: electronic braille displays "raise and lower tiny pins to match the words on a screen". "Buttons" (I) appears in paragraph E for lifts, not electronic displays.'
+      },
+      {
+        id: 14,
+        groupId: 'summary',
+        questionText: "Electronic displays are helping Louis Braille's invention stay ________ today.",
+        questionType: 'summary_completion',
+        options: [],
+        correctAnswer: 'F',
+        evidence: "are now helping Louis Braille's two-hundred-year-old code stay relevant in the digital age",
+        explanation: 'Paragraph F says electronic displays help the code "stay relevant in the digital age". "Useful" (F) paraphrases "relevant", whereas "expensive" (H) is not mentioned in paragraph F.'
+      }
+    ],
+    createdAt: new Date('2026-12-20')
   }
 ];
