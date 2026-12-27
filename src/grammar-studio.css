@@ -4142,6 +4142,368 @@
 }
 
 /* =====================================================
+   Auto-Save, Resume Banners, Unfinished Quizzes & Big Restart
+   ===================================================== */
+
+.gs-spin {
+  animation: gs-spin-kf 0.9s linear infinite;
+}
+
+@keyframes gs-spin-kf {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.gs-autosave-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 650;
+  background: var(--gs-sky-bg);
+  color: var(--gs-sky-ink);
+  border: 1px solid var(--gs-sky-border);
+}
+
+.gs-progress-right-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.gs-quick-finish-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--gs-sage-border);
+  background: var(--gs-sage-bg);
+  color: var(--gs-sage-ink);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.gs-quick-finish-pill:hover {
+  background: var(--gs-sage-deep);
+}
+
+.gs-resume-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--gs-sky-bg);
+  border: 1px solid var(--gs-sky-border);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+
+.gs-resume-banner-copy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gs-resume-banner-copy svg {
+  color: var(--gs-sky-ink);
+  flex-shrink: 0;
+}
+
+/* Big Prominent "Testi Sıfırdan Yeniden Başlat" Card & Button */
+.gs-restart-card {
+  margin-top: 8px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--gs-border-strong);
+}
+
+.gs-restart-big-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  padding: 16px 22px;
+  border-radius: 16px;
+  border: 1.5px solid var(--gs-blush-border);
+  background: var(--gs-blush-bg);
+  color: var(--gs-blush-ink);
+  cursor: pointer;
+  transition: all 160ms ease;
+  text-align: left;
+  box-shadow: var(--gs-shadow-card);
+}
+
+.gs-restart-big-btn:hover {
+  background: var(--gs-blush-deep);
+  border-color: var(--gs-blush-ink);
+  transform: translateY(-1px);
+  box-shadow: var(--gs-shadow-stage);
+}
+
+.gs-restart-big-btn svg {
+  flex-shrink: 0;
+}
+
+.gs-restart-big-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.gs-restart-big-text strong {
+  font-size: 0.98rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.gs-restart-big-text small {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.gs-restart-confirm {
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: var(--gs-blush-bg);
+  border: 1.5px solid var(--gs-blush-border);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: var(--gs-shadow-card);
+}
+
+.gs-restart-confirm-copy {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: var(--text-primary);
+}
+
+.gs-restart-confirm-copy svg {
+  color: var(--gs-blush-ink);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.gs-restart-confirm-copy strong {
+  display: block;
+  font-size: 0.95rem;
+  margin-bottom: 3px;
+}
+
+.gs-restart-confirm-copy p {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.gs-restart-confirm-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.gs-restart-confirm-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 12px;
+  border: none;
+  background: #d9384a;
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition: filter 150ms ease, transform 150ms ease;
+}
+
+.gs-restart-confirm-danger:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.gs-restart-results-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 20px;
+  border-radius: 13px;
+  border: 1.5px solid var(--gs-blush-border);
+  background: var(--gs-blush-bg);
+  color: var(--gs-blush-ink);
+  font-size: 0.92rem;
+  font-weight: 750;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.gs-restart-results-btn:hover {
+  background: var(--gs-blush-deep);
+  border-color: var(--gs-blush-ink);
+  transform: translateY(-1px);
+}
+
+/* Unfinished Quizzes Resume Section on GrammarHub */
+.gs-unfinished-strip {
+  padding: 20px 22px;
+  border-radius: 22px;
+  background: var(--gs-layer-1);
+  border: 1.5px solid var(--gs-sky-border);
+  box-shadow: var(--gs-shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.gs-unfinished-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.gs-unfinished-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--gs-sky-ink);
+}
+
+.gs-unfinished-title h3 {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.gs-unfinished-count {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--gs-sky-bg);
+  color: var(--gs-sky-ink);
+  border: 1px solid var(--gs-sky-border);
+}
+
+.gs-unfinished-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 12px;
+}
+
+.gs-unfinished-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 15px 16px;
+  border-radius: 16px;
+  border: 1px solid var(--gs-border);
+  background: var(--gs-layer-2);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: all 160ms ease;
+}
+
+.gs-unfinished-card:hover {
+  border-color: var(--gs-sky-ink);
+  background: var(--gs-sky-bg);
+  transform: translateY(-2px);
+  box-shadow: var(--gs-shadow-card);
+}
+
+.gs-unfinished-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.gs-unfinished-kind {
+  font-size: 0.71rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 2px 8px;
+  border-radius: 7px;
+  background: var(--gs-sky-bg);
+  color: var(--gs-sky-ink);
+  border: 1px solid var(--gs-sky-border);
+}
+
+.gs-unfinished-kind.mixed {
+  background: var(--gs-lavender-bg);
+  color: var(--gs-lavender-ink);
+  border-color: var(--gs-lavender-border);
+}
+
+.gs-unfinished-kind.mistake-drill {
+  background: var(--gs-blush-bg);
+  color: var(--gs-blush-ink);
+  border-color: var(--gs-blush-border);
+}
+
+.gs-unfinished-progress-pill {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 750;
+  color: var(--text-secondary);
+}
+
+.gs-unfinished-card-title {
+  font-size: 0.92rem;
+  font-weight: 750;
+  line-height: 1.3;
+  color: var(--text-primary);
+}
+
+.gs-unfinished-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.8rem;
+  font-weight: 750;
+  color: var(--gs-sky-ink);
+  margin-top: 2px;
+}
+
+.gs-tier-chip.in-progress {
+  background: var(--gs-apricot-bg);
+  border-color: var(--gs-apricot-border);
+  color: var(--gs-apricot-ink);
+}
+
+.gs-tier-card.has-draft {
+  border-color: var(--gs-apricot-border);
+  box-shadow: 0 0 0 2px var(--gs-apricot-bg), var(--gs-shadow-card);
+}
+
+.gs-tier-draft-badge {
+  font-weight: 750;
+  color: var(--gs-apricot-ink);
+}
+
+/* =====================================================
    Responsive
    ===================================================== */
 

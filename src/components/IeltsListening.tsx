@@ -7,6 +7,7 @@ import {
 import { PageBack } from './LearningLayout';
 import { ListeningFormatTabs } from './ListeningFormatTabs';
 import { IeltsListeningSheet } from './IeltsListeningSheet';
+import { RestartTestBanner } from './RestartTestBanner';
 import { useIeltsAudio } from '../hooks/useIeltsAudio';
 import { useActivitySession, percent } from '../hooks/useActivitySession';
 import type {
@@ -24,6 +25,8 @@ interface IeltsListeningProps {
   audio: Record<string, Record<number, IeltsPartAudio>>;
   /** False when nobody is logged in: progress then lives only in this page. */
   canSave: boolean;
+  /** True when guest mode still persists locally in this browser (no cloud report). */
+  localOnlyNote?: boolean;
   /** Separates unsaved answers in this browser per user. */
   draftKey: string;
   loadProgress: (testId: string) => Promise<IeltsListeningProgress | null>;
@@ -60,7 +63,7 @@ function isComplete(test: IeltsListeningTest, progress: IeltsListeningProgress |
   return Boolean(progress) && test.parts.every(p => progress!.submittedParts.includes(p.number));
 }
 
-export function IeltsListening({ tests, audio, canSave, draftKey, loadProgress, saveProgress, resetProgress, onClose }: IeltsListeningProps) {
+export function IeltsListening({ tests, audio, canSave, localOnlyNote = false, draftKey, loadProgress, saveProgress, resetProgress, onClose }: IeltsListeningProps) {
   const [params, setParams] = useSearchParams();
   const test = tests.find(t => t.id === params.get('test')) ?? null;
   const view = params.get('view');
@@ -278,9 +281,6 @@ export function IeltsListening({ tests, audio, canSave, draftKey, loadProgress, 
         onChange={updateResponse}
         onSubmit={submitPart}
         onBack={() => go({})}
-        confirmReset={confirmReset}
-        onAskReset={() => setConfirmReset(true)}
-        onCancelReset={() => setConfirmReset(false)}
         onReset={doReset}
       />
     );
@@ -292,6 +292,7 @@ export function IeltsListening({ tests, audio, canSave, draftKey, loadProgress, 
         {header}
         <div className="listening-content">
           {!canSave && <p className="il-note" role="note"><Lock size={15} />Giriş yapmadınız: cevaplarınız kaydedilmeyecek ve öğretmeninizin raporunda görünmeyecek.</p>}
+          {canSave && localOnlyNote && <p className="il-note" role="note"><Lock size={15} />Giriş yapmadınız: ilerlemeniz bu tarayıcıda otomatik saklanır, ancak öğretmeninizin raporunda görünmesi için giriş yapın.</p>}
           {saveError && progress && (
             <div className="il-alert" role="alert"><AlertCircle size={18} /><span>{saveError}</span><button type="button" className="il-btn" disabled={saving} onClick={() => void persist(progress)}>Tekrar kaydet</button></div>
           )}
@@ -407,13 +408,10 @@ interface ShellProps {
   onChange: (number: number, value: string) => void;
   onSubmit: (part: IeltsListeningPart) => Promise<void>;
   onBack: () => void;
-  confirmReset: boolean;
-  onAskReset: () => void;
-  onCancelReset: () => void;
   onReset: () => void;
 }
 
-function TestShell({ test, part, progress, audio, onSelectPart, onShowResults, onChange, onSubmit, onBack, confirmReset, onAskReset, onCancelReset, onReset }: ShellProps) {
+function TestShell({ test, part, progress, audio, onSelectPart, onShowResults, onChange, onSubmit, onBack, onReset }: ShellProps) {
   const complete = isComplete(test, progress);
   const exam = progress.mode === 'exam';
   const firstOpen = test.parts.find(p => !progress.submittedParts.includes(p.number))?.number;
@@ -455,15 +453,11 @@ function TestShell({ test, part, progress, audio, onSelectPart, onShowResults, o
       </div>
       <PartView key={`${test.id}-${current.number}`} test={test} part={current} progress={progress} partAudio={audio?.[current.number]} onChange={onChange} onSubmit={onSubmit} onSelectPart={onSelectPart} onShowResults={onShowResults} />
       <div className="il-test-foot">
-        {confirmReset ? (
-          <div className="il-confirm" role="alertdialog" aria-label="Testi sıfırla">
-            <span>Bütün cevaplarınız silinecek ve test baştan başlayacak. Emin misiniz?</span>
-            <button type="button" className="il-btn danger" onClick={onReset}>Evet, sıfırla</button>
-            <button type="button" className="il-btn" onClick={onCancelReset}>Vazgeç</button>
-          </div>
-        ) : (
-          <button type="button" className="il-link" onClick={onAskReset}><RotateCcw size={14} />Testi baştan başlat</button>
-        )}
+        <RestartTestBanner
+          answeredCount={Object.values(progress.responses).filter(v => Boolean(v?.trim())).length}
+          confirmMessage="Bütün cevaplarınız ve tamamlanan bölümler silinecek, test baştan başlayacak. Emin misiniz?"
+          onRestart={onReset}
+        />
       </div>
     </div>
   );
@@ -769,7 +763,7 @@ function Results({ test, progress, confirmReset, onAskReset, onCancelReset, onRe
           </div>
         ) : (
           <>
-            <button type="button" className="il-btn" onClick={onAskReset}><RefreshCw size={16} />Testi yeniden çöz</button>
+            <button type="button" className="il-btn danger" onClick={onAskReset}><RefreshCw size={16} />Testi Sıfırdan Yeniden Başlat</button>
             <button type="button" className="start-btn il-submit" onClick={() => onReview(1)}>Bölümleri incele <ChevronRight size={18} /></button>
           </>
         )}

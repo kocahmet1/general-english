@@ -14,11 +14,22 @@ import {
   Lightbulb,
   PenLine,
   RotateCcw,
-  Target
+  Target,
+  X
 } from 'lucide-react';
 import '../sentence-lab.css';
 import { sentenceLabExercises } from '../data/sentenceLabExercises';
 import { useActivitySession, percent } from '../hooks/useActivitySession';
+import {
+  buildSentenceLabSessionKey,
+  createAttemptId,
+  getLocalSentenceLabProgressSession,
+  hydrateSentenceLabProgressSession,
+  PersistedSentenceLabSession,
+  resetSentenceLabProgressSession,
+  saveSentenceLabProgressSession
+} from '../services/quizProgressService';
+import { RestartTestBanner } from './RestartTestBanner';
 import {
   clearSentenceLabAttempts,
   evaluateSentenceLabExercise,
@@ -43,6 +54,7 @@ import {
 interface SentenceLabProps {
   isOpen: boolean;
   onClose: () => void;
+  userId?: string | null;
 }
 
 const moveWord = <T,>(words: T[], from: number, to: number): T[] => {
@@ -115,7 +127,7 @@ const scrambleArray = <T,>(items: T[]) => {
   return [...items].reverse();
 };
 
-export function SentenceLab({ isOpen, onClose }: SentenceLabProps) {
+export function SentenceLab({ isOpen, onClose, userId = null }: SentenceLabProps) {
   const [params, setParams] = useSearchParams();
   const activeType = SENTENCE_LAB_TYPE_ORDER.find(type => type === params.get('type')) || null;
   const setActiveType = (type: SentenceLabExerciseType | null) => setParams(type ? { type } : {});
@@ -127,6 +139,9 @@ export function SentenceLab({ isOpen, onClose }: SentenceLabProps) {
   const [activeBlankIndex, setActiveBlankIndex] = useState(0);
   const [evaluation, setEvaluation] = useState<SentenceLabEvaluation | null>(null);
   const [sessionResults, setSessionResults] = useState<SentenceLabEvaluation[]>([]);
+  const [sessionAttemptId, setSessionAttemptId] = useState<string>(() => createAttemptId());
+  const [sessionStartedAt, setSessionStartedAt] = useState<string>(() => new Date().toISOString());
+  const [resumedCount, setResumedCount] = useState<number>(0);
   const [attempts, setAttempts] = useState<SentenceLabAttempt[]>([]);
   const [stats, setStats] = useState<SentenceLabStats>(getSentenceLabStats());
   const [showHints, setShowHints] = useState(false);
@@ -224,21 +239,87 @@ export function SentenceLab({ isOpen, onClose }: SentenceLabProps) {
     }
 
     loadStoredData();
-    setViewMode(activeType ? 'practice' : 'overview');
-    setCurrentIndex(0);
-    setSessionResults([]);
-    resetInputs(activeType ? EXERCISES_BY_TYPE[activeType][0] || null : null);
-  }, [isOpen, activeType]);
+    if (!activeType) {
+      setViewMode('overview');
+      setCurrentIndex(0);
+      setSessionResults([]);
+      setResumedCount(0);
+      resetInputs(null);
+      return;
+    }
+
+    let alive = true;
+    const exercises = EXERCISES_BY_TYPE[activeType];
+    const applySaved = (saved: PersistedSentenceLabSession | null) => {
+      if (saved && (saved.results.length > 0 || saved.currentIndex > 0)) {
+        const clampedIdx = Math.max(0, Math.min(exercises.length, saved.currentIndex));
+        setCurrentIndex(clampedIdx);
+        setSessionResults(saved.results as SentenceLabEvaluation[]);
+        setSessionAttemptId(saved.attemptId);
+        setSessionStartedAt(saved.startedAt);
+        setResumedCount(saved.results.length || clampedIdx);
+        resetInputs(exercises[clampedIdx] || null);
+      } else {
+        setCurrentIndex(0);
+        setSessionResults([]);
+        setSessionAttemptId(createAttemptId());
+        setSessionStartedAt(new Date().toISOString());
+        setResumedCount(0);
+        resetInputs(exercises[0] || null);
+      }
+      setViewMode('practice');
+    };
+
+    const { session: local } = getLocalSentenceLabProgressSession(activeType, userId);
+    applySaved(local);
+
+    if (userId) {
+      hydrateSentenceLabProgressSession(activeType, userId).then(reconciled => {
+        if (!alive || !reconciled) return;
+        const localCount = local?.results.length ?? 0;
+        const localIdx = local?.currentIndex ?? 0;
+        if (
+          reconciled.attemptId !== local?.attemptId ||
+          reconciled.results.length !== localCount ||
+          reconciled.currentIndex !== localIdx
+        ) {
+          applySaved(reconciled);
+        }
+      });
+    }
+
+    return () => {
+      alive = false;
+    };
+  }, [isOpen, activeType, userId]);
+
+  const persistLabProgress = (
+    type: SentenceLabExerciseType,
+    nextIndex: number,
+    nextResults: SentenceLabEvaluation[],
+    attemptId: string = sessionAttemptId,
+    startedAt: string = sessionStartedAt
+  ) => {
+    const payload: PersistedSentenceLabSession = {
+      version: 1,
+      kind: 'sentence-lab',
+      sessionKey: buildSentenceLabSessionKey(type),
+      exerciseType: type,
+      attemptId,
+      currentIndex: nextIndex,
+      results: nextResults,
+      startedAt,
+      updatedAt: new Date().toISOString(),
+    };
+    void saveSentenceLabProgressSession(payload, userId);
+  };
 
   const handleStartType = (type: SentenceLabExerciseType) => {
-    const exercises = EXERCISES_BY_TYPE[type];
-    if (type === activeType) labSession.restart();
+    if (type === activeType) {
+      setViewMode('practice');
+      return;
+    }
     setActiveType(type);
-    setCurrentIndex(0);
-    setSessionResults([]);
-    setShuffleVersion((prev) => prev + 1);
-    setViewMode('practice');
-    resetInputs(exercises[0] || null);
   };
 
   const handleResumePractice = () => {
@@ -254,6 +335,7 @@ export function SentenceLab({ isOpen, onClose }: SentenceLabProps) {
     setActiveType(null);
     setCurrentIndex(0);
     setSessionResults([]);
+    setResumedCount(0);
     resetInputs(null);
   };
 
@@ -267,16 +349,21 @@ export function SentenceLab({ isOpen, onClose }: SentenceLabProps) {
     setCurrentIndex(nextIndex);
     setShuffleVersion((prev) => prev + 1);
     resetInputs(nextExercise);
+    persistLabProgress(activeType, nextIndex, sessionResults);
   };
 
-  const handleRestartType = () => {
+  const handleRestartType = async () => {
     if (!activeType) {
       return;
     }
 
     labSession.restart();
+    const fresh = await resetSentenceLabProgressSession(activeType, userId);
+    setSessionAttemptId(fresh.attemptId);
+    setSessionStartedAt(fresh.startedAt);
     setCurrentIndex(0);
     setSessionResults([]);
+    setResumedCount(0);
     setShuffleVersion((prev) => prev + 1);
     resetInputs(activeExercises[0] || null);
     setViewMode('practice');
@@ -368,6 +455,9 @@ export function SentenceLab({ isOpen, onClose }: SentenceLabProps) {
     setEvaluation(result);
     const nextResults = [...sessionResults.filter((item) => item.exerciseId !== result.exerciseId), result];
     setSessionResults(nextResults);
+    if (activeType) {
+      persistLabProgress(activeType, currentIndex, nextResults);
+    }
     recordLabAttempt(nextResults);
     loadStoredData();
   };
@@ -775,6 +865,15 @@ export function SentenceLab({ isOpen, onClose }: SentenceLabProps) {
                 {SENTENCE_LAB_TYPE_ORDER.map((type) => {
                   const exercises = EXERCISES_BY_TYPE[type];
                   const typeStat = stats.typeStats.find((item) => item.type === type);
+                  const savedDraft = getLocalSentenceLabProgressSession(type, userId).session;
+                  const savedCount = savedDraft
+                    ? Math.min(exercises.length, savedDraft.results.length)
+                    : 0;
+                  const hasUnfinished = Boolean(
+                    savedDraft &&
+                    savedCount > 0 &&
+                    savedDraft.currentIndex < exercises.length
+                  );
 
                   return (
                     <button
@@ -788,7 +887,9 @@ export function SentenceLab({ isOpen, onClose }: SentenceLabProps) {
                           <h4>{SENTENCE_LAB_TYPE_LABELS[type]}</h4>
                           <p>{SENTENCE_LAB_TYPE_DESCRIPTIONS[type]}</p>
                         </div>
-                        <span className="sentence-lab-mode-count">{exercises.length} tasks</span>
+                        <span className="sentence-lab-mode-count">
+                          {hasUnfinished ? `${savedCount}/${exercises.length} saved` : `${exercises.length} tasks`}
+                        </span>
                       </div>
 
                       <div className="sentence-lab-mode-meta">
@@ -797,7 +898,7 @@ export function SentenceLab({ isOpen, onClose }: SentenceLabProps) {
                       </div>
 
                       <div className="sentence-lab-mode-footer">
-                        <span>Start practice</span>
+                        <span>{hasUnfinished ? 'Resume practice' : 'Start practice'}</span>
                         <ArrowRight size={16} />
                       </div>
                     </button>
@@ -827,6 +928,26 @@ export function SentenceLab({ isOpen, onClose }: SentenceLabProps) {
                   style={{ width: `${((currentIndex + 1) / activeExercises.length) * 100}%` }}
                 />
               </div>
+
+              {resumedCount > 0 && (
+                <div className="em-resume-banner" role="status">
+                  <div className="em-resume-banner-copy">
+                    <History size={16} />
+                    <span>
+                      <strong>Kaldığın yerden devam ediyorsun.</strong> Önceki çalışmandan{' '}
+                      <strong>{resumedCount}/{activeExercises.length}</strong> alıştırma korundu.
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="em-resume-banner-close"
+                    onClick={() => setResumedCount(0)}
+                    aria-label="Kapat"
+                  >
+                    <X size={15} />
+                  </button>
+                </div>
+              )}
 
               <div className="sentence-lab-question-card">
                 <div className="sentence-lab-question-head">
@@ -898,6 +1019,13 @@ export function SentenceLab({ isOpen, onClose }: SentenceLabProps) {
               </div>
 
               {renderEvaluation()}
+
+              {(currentIndex > 0 || sessionResults.length > 0) && (
+                <RestartTestBanner
+                  answeredCount={sessionResults.length}
+                  onRestart={handleRestartType}
+                />
+              )}
             </div>
           )}
 

@@ -22,6 +22,7 @@ import {
   X
 } from 'lucide-react';
 import { EXERCISE_TYPE_LABELS } from '../../data/grammar/meta';
+import type { PersistedGrammarQuizSession } from '../../services/quizProgressCore';
 import {
   ContrastTableModule,
   FormulasModule,
@@ -39,6 +40,7 @@ import { GrammarIcon } from './GrammarIcon';
 interface GrammarLessonReaderProps {
   lesson: GrammarLesson;
   progress?: TopicProgress;
+  unfinishedByTier?: Partial<Record<1 | 2 | 3, PersistedGrammarQuizSession>>;
   vocabWordsInVault: Set<string>;
   onAddToVault: (word: string, context: string, sourceId: string, questionId: number) => void;
   onQuickCheckDone: (quickCheckId: string) => void;
@@ -438,6 +440,7 @@ interface ChapterStep {
 export function GrammarLessonReader({
   lesson,
   progress,
+  unfinishedByTier = {},
   vocabWordsInVault,
   onAddToVault,
   onQuickCheckDone,
@@ -594,13 +597,16 @@ export function GrammarLessonReader({
         <div className="gs-tier-cards">
           {lesson.quizzes.map((quiz, idx) => {
             const tp = progress?.tiers[quiz.tier];
+            const draft = unfinishedByTier[quiz.tier];
+            const draftAnswered = draft ? Object.keys(draft.answers).length : 0;
+            const draftTotal = draft?.exerciseIds.length || quiz.exercises.length;
             const uniqueTypes = Array.from(new Set(quiz.exercises.map(e => e.type)));
             const tone = tierTones[idx] || 'sky';
 
             return (
               <div
                 key={quiz.tier}
-                className={`gs-tier-card gs-tone-${tone} ${tp?.mastered ? 'mastered' : tp?.completed ? 'completed' : ''}`}
+                className={`gs-tier-card gs-tone-${tone} ${tp?.mastered ? 'mastered' : tp?.completed ? 'completed' : ''} ${draftAnswered > 0 ? 'has-draft' : ''}`}
               >
                 <div className="gs-tier-card-top">
                   <span className="gs-tier-num">Kademe {quiz.tier}</span>
@@ -619,7 +625,22 @@ export function GrammarLessonReader({
                 </div>
 
                 <div className="gs-tier-status">
-                  {tp ? (
+                  {draftAnswered > 0 ? (
+                    <>
+                      <div className="gs-tier-score-row">
+                        <span className="gs-tier-draft-badge">
+                          Devam ediyor: {draftAnswered}/{draftTotal} soru
+                        </span>
+                        {tp && <span>En iyi: %{tp.bestScore}</span>}
+                      </div>
+                      <div className="gs-mini-bar">
+                        <div
+                          className="gs-mini-bar-fill"
+                          style={{ width: `${Math.round((draftAnswered / draftTotal) * 100)}%` }}
+                        />
+                      </div>
+                    </>
+                  ) : tp ? (
                     <>
                       <div className="gs-tier-score-row">
                         <span>En iyi skor: %{tp.bestScore}</span>
@@ -649,7 +670,13 @@ export function GrammarLessonReader({
                   className="gs-tier-start-btn"
                   onClick={() => onStartQuiz(quiz.tier)}
                 >
-                  <span>{tp ? 'Tekrar Çöz' : 'Quiz Başlat'}</span>
+                  <span>
+                    {draftAnswered > 0
+                      ? `Kaldığın Yerden Devam Et (${draftAnswered}/${draftTotal})`
+                      : tp
+                      ? 'Tekrar Çöz'
+                      : 'Quiz Başlat'}
+                  </span>
                   <ArrowRight size={15} />
                 </button>
               </div>

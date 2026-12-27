@@ -1,26 +1,34 @@
-import { useRef } from 'react';
-import { ChevronUp, BarChart3, RefreshCw } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ChevronUp, BarChart3, History, X } from 'lucide-react';
 import { Exam, UserAnswer } from '../types';
 import { QuestionCard } from './QuestionCard';
+import { RestartTestBanner } from './RestartTestBanner';
 
 interface ExamViewProps {
   exam: Exam;
   userAnswers: Map<number, UserAnswer>;
+  resumedCount?: number;
   onAnswer: (questionId: number, answer: string) => void;
   onAddToVault: (word: string, questionContext: string, questionId: number) => void;
-  onResetExam: () => void;
+  onResetExam: () => void | Promise<void>;
   vocabWordsInVault: string[];
 }
 
 export const ExamView = ({
   exam,
   userAnswers,
+  resumedCount = 0,
   onAnswer,
   onAddToVault,
   onResetExam,
   vocabWordsInVault
 }: ExamViewProps) => {
   const topRef = useRef<HTMLDivElement>(null);
+  const [showResumeBanner, setShowResumeBanner] = useState(resumedCount > 0);
+
+  useEffect(() => {
+    setShowResumeBanner(resumedCount > 0);
+  }, [exam.id, resumedCount]);
 
   // Calculate stats
   const totalAnswered = userAnswers.size;
@@ -67,12 +75,6 @@ export const ExamView = ({
             <span className="stat-label">Başarı:</span>
             <span className="stat-value">%{percentage}</span>
           </div>
-          {totalAnswered > 0 && (
-            <button className="reset-btn" onClick={onResetExam} title="Sınavı Sıfırla">
-              <RefreshCw size={16} />
-              <span>Sıfırla</span>
-            </button>
-          )}
         </div>
 
         {/* Progress bar */}
@@ -93,6 +95,33 @@ export const ExamView = ({
         <h1>{exam.name}</h1>
         {exam.description && <p className="exam-description">{exam.description}</p>}
       </div>
+
+      {showResumeBanner && resumedCount > 0 && (
+        <div className="em-resume-banner" role="status">
+          <div className="em-resume-banner-copy">
+            <History size={16} />
+            <span>
+              <strong>Kaldığın yerden devam ediyorsun.</strong> Önceki çalışmandan{' '}
+              <strong>{resumedCount}/{exam.questions.length}</strong> soru korundu.
+            </span>
+          </div>
+          <button
+            type="button"
+            className="em-resume-banner-close"
+            onClick={() => setShowResumeBanner(false)}
+            aria-label="Kapat"
+          >
+            <X size={15} />
+          </button>
+        </div>
+      )}
+
+      {totalAnswered > 0 && (
+        <RestartTestBanner
+          answeredCount={totalAnswered}
+          onRestart={onResetExam}
+        />
+      )}
 
       {/* Questions grouped by difficulty */}
       <div className="questions-container">
@@ -121,6 +150,13 @@ export const ExamView = ({
         })}
       </div>
 
+      {totalAnswered > 0 && (
+        <RestartTestBanner
+          answeredCount={totalAnswered}
+          onRestart={onResetExam}
+        />
+      )}
+
       {/* Scroll to top button */}
       <button className="scroll-to-top" onClick={scrollToTop}>
         <ChevronUp size={24} />
@@ -128,5 +164,3 @@ export const ExamView = ({
     </div>
   );
 };
-
-

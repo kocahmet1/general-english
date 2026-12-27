@@ -12,9 +12,12 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
+  CloudCheck,
   Headphones,
+  History,
   LayoutGrid,
   Lightbulb,
+  RotateCcw,
   Sparkles,
   X,
   XCircle
@@ -25,6 +28,10 @@ import {
   getExerciseCorrectAnswerSummary,
   getExercisePromptSummary
 } from '../../services/grammarLessonService';
+import {
+  computeResumeIndex,
+  PersistedGrammarAnswer
+} from '../../services/quizProgressCore';
 import {
   ContextClozeExercise,
   ContrastExercise,
@@ -47,6 +54,11 @@ export interface QuizQueueItem {
   exercise: GrammarExercise;
 }
 
+export interface GrammarQuizProgressSnapshot {
+  currentIndex: number;
+  answers: Record<string, PersistedGrammarAnswer>;
+}
+
 interface GrammarQuizEngineProps {
   mode: 'tier' | 'mistake-drill' | 'mixed';
   title: string;
@@ -55,6 +67,12 @@ interface GrammarQuizEngineProps {
   accentColor: string;
   items: QuizQueueItem[];
   vocabWordsInVault: Set<string>;
+  initialAnswers?: Record<string, PersistedGrammarAnswer>;
+  initialIndex?: number;
+  resumedCount?: number;
+  isPartialRetry?: boolean;
+  onProgressChange?: (snapshot: GrammarQuizProgressSnapshot) => void;
+  onRestartFromScratch?: () => void;
   onAddToVault: (word: string, context: string, sourceId: string, questionId: number) => void;
   onQuestionAnswered: (submission: GrammarQuestionSubmission) => void;
   onComplete: (records: QuizRunRecord[]) => void;
@@ -63,12 +81,67 @@ interface GrammarQuizEngineProps {
 
 interface StoredAnswerState {
   record: QuizRunRecord;
+  answeredAt: string;
   mcqChoice?: string;
   contrastChoice?: string;
   spotPickedIndex?: number;
   spotPickedFix?: string;
   transformText?: string;
   clozeSelections?: Record<number, string>;
+}
+
+function hydrateAnsweredMap(
+  items: QuizQueueItem[],
+  initialAnswers?: Record<string, PersistedGrammarAnswer>
+): Record<string, StoredAnswerState> {
+  if (!initialAnswers) return {};
+  const map: Record<string, StoredAnswerState> = {};
+  for (const item of items) {
+    const saved = initialAnswers[item.exercise.id];
+    if (!saved) continue;
+    map[item.exercise.id] = {
+      record: {
+        exercise: item.exercise,
+        lessonTitle: item.lesson.title,
+        lessonTurkishTitle: item.lesson.turkishTitle,
+        lessonAccentColor: item.lesson.accentColor,
+        isCorrect: saved.isCorrect,
+        userAnswerSummary: saved.userAnswerSummary,
+        correctAnswerSummary:
+          saved.correctAnswerSummary || getExerciseCorrectAnswerSummary(item.exercise)
+      },
+      answeredAt: saved.answeredAt,
+      mcqChoice: saved.mcqChoice,
+      contrastChoice: saved.contrastChoice,
+      spotPickedIndex: saved.spotPickedIndex,
+      spotPickedFix: saved.spotPickedFix,
+      transformText: saved.transformText,
+      clozeSelections: saved.clozeSelections
+    };
+  }
+  return map;
+}
+
+function serializeAnsweredMap(
+  map: Record<string, StoredAnswerState>
+): Record<string, PersistedGrammarAnswer> {
+  const out: Record<string, PersistedGrammarAnswer> = {};
+  for (const [exerciseId, entry] of Object.entries(map)) {
+    out[exerciseId] = {
+      exerciseId,
+      isCorrect: entry.record.isCorrect,
+      userAnswerSummary: entry.record.userAnswerSummary,
+      correctAnswerSummary: entry.record.correctAnswerSummary,
+      ...(entry.mcqChoice !== undefined ? { mcqChoice: entry.mcqChoice } : {}),
+      ...(entry.contrastChoice !== undefined ? { contrastChoice: entry.contrastChoice } : {}),
+      ...(entry.spotPickedIndex !== undefined ? { spotPickedIndex: entry.spotPickedIndex } : {}),
+      ...(entry.spotPickedFix !== undefined ? { spotPickedFix: entry.spotPickedFix } : {}),
+      ...(entry.transformText !== undefined ? { transformText: entry.transformText } : {}),
+      ...(entry.clozeSelections !== undefined ? { clozeSelections: entry.clozeSelections } : {}),
+      answeredAt: entry.answeredAt
+    };
+  }
+  return out;
 }
 
 const QUIZ_TRACK_TONE: Record<GrammarLesson['track'], 'sky' | 'sage' | 'lavender' | 'apricot'> = {
@@ -86,17 +159,34 @@ export function GrammarQuizEngine({
   accentColor,
   items,
   vocabWordsInVault,
+  initialAnswers,
+  initialIndex,
+  resumedCount = 0,
+  isPartialRetry = false,
+  onProgressChange,
+  onRestartFromScratch,
   onAddToVault,
   onQuestionAnswered,
   onComplete,
   onExit
 }: GrammarQuizEngineProps) {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [answeredMap, setAnsweredMap] = useState<Record<string, StoredAnswerState>>({});
+  const [answeredMap, setAnsweredMap] = useState<Record<string, StoredAnswerState>>(() =>
+    hydrateAnsweredMap(items, initialAnswers)
+  );
+  const [currentIndex, setCurrentIndex] = useState<number>(() => {
+    const initialHydrated = hydrateAnsweredMap(items, initialAnswers);
+    return computeResumeIndex(
+      items.map(i => i.exercise.id),
+      new Set(Object.keys(initialHydrated)),
+      initialIndex
+    );
+  });
   const [showHint, setShowHint] = useState(false);
   const [showRuleDrawer, setShowRuleDrawer] = useState(false);
   const [showVoiceTutor, setShowVoiceTutor] = useState(false);
   const [showQuestionMap, setShowQuestionMap] = useState(false);
+  const [showResumeBanner, setShowResumeBanner] = useState<boolean>(resumedCount > 0);
+  const [confirmRestart, setConfirmRestart] = useState(false);
 
   // Per-question draft inputs (reset when switching questions)
   const [spotSelectedSeg, setSpotSelectedSeg] = useState<number | null>(null);
@@ -140,6 +230,17 @@ export function GrammarQuizEngine({
     }
   }, [exercise?.id, exercise?.type, isAnswered]);
 
+  const goToIndex = (nextIndex: number) => {
+    const clamped = Math.max(0, Math.min(items.length - 1, nextIndex));
+    setCurrentIndex(clamped);
+    if (Object.keys(answeredMap).length > 0) {
+      onProgressChange?.({
+        currentIndex: clamped,
+        answers: serializeAnsweredMap(answeredMap)
+      });
+    }
+  };
+
   const commitAnswer = (
     isCorrect: boolean,
     userAnswerSummary: string,
@@ -158,13 +259,20 @@ export function GrammarQuizEngine({
       correctAnswerSummary
     };
 
-    setAnsweredMap(prev => ({
-      ...prev,
+    const nextMap: Record<string, StoredAnswerState> = {
+      ...answeredMap,
       [exercise.id]: {
         record,
+        answeredAt: new Date().toISOString(),
         ...extra
       }
-    }));
+    };
+
+    setAnsweredMap(nextMap);
+    onProgressChange?.({
+      currentIndex,
+      answers: serializeAnsweredMap(nextMap)
+    });
 
     onQuestionAnswered({
       exercise,
@@ -239,7 +347,7 @@ export function GrammarQuizEngine({
 
   const handleNextOrFinish = () => {
     if (currentIndex < items.length - 1) {
-      setCurrentIndex(prev => prev + 1);
+      goToIndex(currentIndex + 1);
     } else if (allAnswered) {
       const orderedRecords = items.map(item => answeredMap[item.exercise.id].record);
       onComplete(orderedRecords);
@@ -249,6 +357,13 @@ export function GrammarQuizEngine({
   // Keyboard shortcuts (1-4 for options, Enter to submit/continue)
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (confirmRestart) {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          setConfirmRestart(false);
+        }
+        return;
+      }
       if (!exercise) return;
       const target = event.target as HTMLElement | null;
       const isInputFocused =
@@ -369,21 +484,39 @@ export function GrammarQuizEngine({
                       <X size={12} /> {wrongSoFar}
                     </span>
                   )}
+                  <span className="gs-autosave-pill" title="Cevapların otomatik kaydediliyor">
+                    <CloudCheck size={13} /> Kaydedildi
+                  </span>
                 </div>
               ) : (
                 <span className="gs-progress-sub">0/{items.length} cevaplandı</span>
               )}
             </div>
 
-            <button
-              type="button"
-              className={`gs-map-toggle ${showQuestionMap ? 'open' : ''}`}
-              onClick={() => setShowQuestionMap(prev => !prev)}
-            >
-              <LayoutGrid size={14} />
-              <span>Soru Haritası</span>
-              <ChevronDown size={14} />
-            </button>
+            <div className="gs-progress-right-actions">
+              {allAnswered && currentIndex < items.length - 1 && (
+                <button
+                  type="button"
+                  className="gs-quick-finish-pill"
+                  onClick={() => {
+                    const orderedRecords = items.map(item => answeredMap[item.exercise.id].record);
+                    onComplete(orderedRecords);
+                  }}
+                >
+                  <Award size={14} />
+                  <span>Sonuçları Gör</span>
+                </button>
+              )}
+              <button
+                type="button"
+                className={`gs-map-toggle ${showQuestionMap ? 'open' : ''}`}
+                onClick={() => setShowQuestionMap(prev => !prev)}
+              >
+                <LayoutGrid size={14} />
+                <span>Soru Haritası</span>
+                <ChevronDown size={14} />
+              </button>
+            </div>
           </div>
 
           {/* Continuous Clickable Segmented Ribbon (clean for both 9 and 31+ questions!) */}
@@ -406,7 +539,7 @@ export function GrammarQuizEngine({
                   key={item.exercise.id}
                   type="button"
                   className={`gs-seg-bar ${stateCls} ${idx === currentIndex ? 'active' : ''}`}
-                  onClick={() => setCurrentIndex(idx)}
+                  onClick={() => goToIndex(idx)}
                   title={`Soru ${idx + 1} — ${item.lesson.title}`}
                   aria-label={`Soru ${idx + 1}`}
                 />
@@ -432,7 +565,7 @@ export function GrammarQuizEngine({
                     type="button"
                     className={`gs-step-dot ${cls} ${idx === currentIndex ? 'active' : ''}`}
                     onClick={() => {
-                      setCurrentIndex(idx);
+                      goToIndex(idx);
                       setShowQuestionMap(false);
                     }}
                     title={`Soru ${idx + 1} · ${item.lesson.title}`}
@@ -444,6 +577,26 @@ export function GrammarQuizEngine({
             </div>
           )}
         </div>
+
+        {showResumeBanner && resumedCount > 0 && (
+          <div className="gs-resume-banner" role="status">
+            <div className="gs-resume-banner-copy">
+              <History size={16} />
+              <span>
+                <strong>Kaldığın yerden devam ediyorsun.</strong> Önceki çalışmandan{' '}
+                <strong>{resumedCount}/{items.length}</strong> soru korundu.
+              </span>
+            </div>
+            <button
+              type="button"
+              className="gs-icon-close"
+              onClick={() => setShowResumeBanner(false)}
+              aria-label="Bilgi mesajını kapat"
+            >
+              <X size={15} />
+            </button>
+          </div>
+        )}
 
         {note && (
           <div className="gs-mixed-note-banner">
@@ -660,7 +813,7 @@ export function GrammarQuizEngine({
               <button
                 type="button"
                 className="gs-secondary-btn"
-                onClick={() => setCurrentIndex(prev => Math.max(0, prev - 1))}
+                onClick={() => goToIndex(currentIndex - 1)}
                 disabled={currentIndex === 0}
               >
                 <ChevronLeft size={16} />
@@ -697,6 +850,67 @@ export function GrammarQuizEngine({
                 </button>
               )}
             </div>
+
+            {/* Prominent Restart From Scratch Section */}
+            {onRestartFromScratch && (answeredCount > 0 || currentIndex > 0 || isPartialRetry) && (
+              <div className="gs-restart-card">
+                {confirmRestart ? (
+                  <div
+                    className="gs-restart-confirm"
+                    role="alertdialog"
+                    aria-label="Testi sıfırdan yeniden başlat"
+                  >
+                    <div className="gs-restart-confirm-copy">
+                      <AlertCircle size={20} />
+                      <div>
+                        <strong>Testi sıfırdan başlatmak istediğine emin misin?</strong>
+                        <p>
+                          {isPartialRetry
+                            ? 'Yanlış tekrarından çıkıp tüm test 1. sorudan baştan başlayacak.'
+                            : `Şimdiye kadar cevapladığın ${answeredCount} soru temizlenecek ve test 1. sorudan sıfırdan başlayacak.`}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="gs-restart-confirm-actions">
+                      <button
+                        type="button"
+                        className="gs-restart-confirm-danger"
+                        onClick={() => {
+                          setConfirmRestart(false);
+                          onRestartFromScratch();
+                        }}
+                      >
+                        <RotateCcw size={16} />
+                        <span>Evet, Sıfırdan Başlat</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="gs-secondary-btn"
+                        onClick={() => setConfirmRestart(false)}
+                      >
+                        Vazgeç
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    className="gs-restart-big-btn"
+                    onClick={() => setConfirmRestart(true)}
+                  >
+                    <RotateCcw size={19} />
+                    <span className="gs-restart-big-text">
+                      <strong>Testi Sıfırdan Yeniden Başlat</strong>
+                      <small>
+                        {isPartialRetry
+                          ? 'Tüm soruları baştan, sıfır ilerleme ile başlat'
+                          : `Kayıtlı ${answeredCount} cevabı temizle ve 1. sorudan baştan başla`}
+                      </small>
+                    </span>
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           {/* Inline Split-Screen VoiceTutor */}
