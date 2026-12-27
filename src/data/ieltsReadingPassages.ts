@@ -2134,5 +2134,230 @@ Today, some people wonder whether braille is still necessary, now that smartphon
       }
     ],
     createdAt: new Date('2026-12-20')
+  },
+  {
+    id: 'ielts_11',
+    title: 'Heating an Island with Volcanoes',
+    topic: 'Energy & Geography',
+    difficulty: 'Intermediate',
+    format: 'ielts',
+    labelParagraphs: true,
+    wordCount: 567,
+    estimatedTime: 20,
+    passage: `Iceland sits just below the Arctic Circle, where winters are long, dark and cold. Yet visitors to the capital, Reykjavik, are often surprised to see people swimming comfortably in open-air pools even when snow is falling. The secret lies directly beneath the island. Iceland stands on a boundary where two huge plates of the Earth's crust are slowly pulling apart, allowing molten rock to rise close to the surface. As rainwater and melted snow sink deep underground, this hot rock heats the water up, creating a massive supply of natural heat known as geothermal energy.
+
+Icelanders did not always rely on this underground heat. Until the twentieth century, most families burned imported coal or local peat to warm their homes, and the air in Reykjavik was often thick with smoke. The shift began in 1930, when the city built its first small pipeline from nearby hot springs to heat a school, a hospital and about seventy houses. When the price of imported oil jumped sharply during the 1970s, the government decided to invest heavily in drilling deeper wells across the country. Within a few decades, geothermal pipes had replaced coal and oil in almost every town.
+
+Today, roughly nine out of ten Icelandic homes are heated by hot water pumped straight from underground. The water travels through insulated pipes to radiators inside buildings, and even after it cools slightly, it is not wasted. In Reykjavik and several other towns, leftover warm water is piped underneath pavements and car parks so that snow and ice melt automatically in winter. This reduces the need for salt trucks and lowers the number of people slipping on icy streets. The same hot water also fills more than a hundred public swimming pools, which serve as popular social meeting places all year round.
+
+Geothermal energy does more than keep people warm; it also helps Iceland produce its own food and electricity. Deep wells tap super-heated steam that spins turbines to generate around a quarter of the country's electricity, while rivers and waterfalls provide the rest. Meanwhile, farmers channel underground heat into glass greenhouses so they can grow tomatoes, cucumbers, strawberries and flowers despite the short northern summer. Warm geothermal water is even used to dry fish and heat tanks at fish farms, turning a harsh climate into an unexpected advantage.
+
+Harnessing heat from beneath the ground is not completely problem-free, however. Drilling a deep well is expensive, and there is always a risk that engineers will not find enough hot water where they expect it. Steam brought up from deep underground can also carry small amounts of natural gases, including sulphur, which gives some hot water a mild smell of boiled eggs and must be carefully monitored. In addition, power companies have to pump used water back into the rock in many areas so that underground pressure does not fall over time.
+
+Could other countries copy Iceland's success? Places with active volcanoes, such as Kenya, New Zealand and Japan, already use geothermal power to generate electricity, and Kenya now gets nearly half of its power from underground steam. Most nations, however, do not sit on volcanic boundaries, so they cannot easily build large steam power stations. Even so, new drilling methods and ground-source heat pumps – which use milder warmth found just a few metres below ordinary soil – are allowing cooler, non-volcanic countries to tap a smaller share of the Earth's steady heat.`,
+    questionGroups: [
+      {
+        id: 'information',
+        instructions:
+          'The passage has six paragraphs, A–F. Which paragraph contains the following information? NB You may use any letter more than once.',
+        tip: 'Bu sorular metindeki sırayı takip etmez. Önce ifadedeki anahtar fikrin eş anlamlısını düşünün ("winter accidents" → "slipping on icy streets", "unpleasant smell" → "smell of boiled eggs"), sonra paragrafları hızlıca tarayın.',
+        options: paragraphLetters(6),
+        compactOptions: true
+      },
+      {
+        id: 'notes',
+        instructions:
+          'Complete the notes below. Choose NO MORE THAN TWO WORDS AND/OR A NUMBER from the passage for each answer.',
+        tip: 'Notlar metindeki sırayı takip eder. Boşluktan önceki ve sonraki kelimelere bakarak ne tür bir kelime (isim, çoğul isim, sayı) gerektiğini belirleyin ve kelimeleri metinden aynen alın.',
+        maxWords: 2,
+        allowNumber: true,
+        summaryTitle: 'How Iceland uses geothermal heat',
+        summary: [
+          '1930 – Reykjavik built its first pipeline to heat a school, a [[5]] and around 70 houses',
+          'Today – roughly nine out of ten homes are heated by hot water sent through insulated [[6]]',
+          'Leftover warm water runs underneath pavements and [[7]] to melt snow and ice',
+          "Super-heated [[8]] spins turbines to generate around a quarter of Iceland's electricity",
+          'Farmers heat glass [[9]] to grow tomatoes, cucumbers and strawberries'
+        ].join('\n')
+      },
+      {
+        id: 'mc',
+        instructions: 'Choose the correct letter, A, B, C or D.',
+        tip: 'Önce soruda geçen anahtar kavramı metinde bulun, sonra dört seçeneği tek tek o bölümle karşılaştırın. Özellikle "most" gibi miktar ifadelerine dikkat edin.',
+      }
+    ],
+    questions: [
+      {
+        id: 1,
+        groupId: 'information',
+        questionText: 'a description of an unpleasant smell sometimes caused by geothermal water',
+        questionType: 'matching_information',
+        options: [],
+        correctAnswer: 'E',
+        evidence: 'which gives some hot water a mild smell of boiled eggs',
+        explanation: 'Paragraph E mentions natural gases including sulphur, "which gives some hot water a mild smell of boiled eggs".'
+      },
+      {
+        id: 2,
+        groupId: 'information',
+        questionText: 'an example of how leftover warm water helps prevent winter accidents',
+        questionType: 'matching_information',
+        options: [],
+        correctAnswer: 'C',
+        evidence: 'lowers the number of people slipping on icy streets',
+        explanation: 'Paragraph C explains that leftover warm water melts snow under pavements and "lowers the number of people slipping on icy streets".'
+      },
+      {
+        id: 3,
+        groupId: 'information',
+        questionText: "a figure showing how much of another country's electricity comes from underground steam",
+        questionType: 'matching_information',
+        options: [],
+        correctAnswer: 'F',
+        evidence: 'Kenya now gets nearly half of its power from underground steam',
+        explanation: 'Paragraph F gives a specific figure for another country: "Kenya now gets nearly half of its power from underground steam".'
+      },
+      {
+        id: 4,
+        groupId: 'information',
+        questionText: 'the reason why the Icelandic government increased investment in drilling during the 1970s',
+        questionType: 'matching_information',
+        options: [],
+        correctAnswer: 'B',
+        evidence: 'When the price of imported oil jumped sharply during the 1970s, the government decided to invest heavily in drilling deeper wells across the country.',
+        explanation: 'Paragraph B explains that the government invested heavily in deeper wells because "the price of imported oil jumped sharply during the 1970s".'
+      },
+      {
+        id: 5,
+        groupId: 'notes',
+        questionText: 'In 1930, Reykjavik built its first pipeline to heat a school, a ________ and around 70 houses.',
+        questionType: 'note_completion',
+        answerFormat: 'text',
+        options: [],
+        correctAnswer: 'hospital',
+        evidence: 'to heat a school, a hospital and about seventy houses',
+        explanation: 'Paragraph B: Reykjavik built its first small pipeline "to heat a school, a hospital and about seventy houses".'
+      },
+      {
+        id: 6,
+        groupId: 'notes',
+        questionText: 'Today, hot water travels through insulated ________ to radiators inside homes.',
+        questionType: 'note_completion',
+        answerFormat: 'text',
+        options: [],
+        correctAnswer: 'pipes',
+        evidence: 'The water travels through insulated pipes to radiators inside buildings',
+        explanation: 'Paragraph C: "The water travels through insulated pipes to radiators inside buildings". The gap needs the plural noun "pipes".'
+      },
+      {
+        id: 7,
+        groupId: 'notes',
+        questionText: 'Leftover warm water runs underneath pavements and ________ to melt snow and ice.',
+        questionType: 'note_completion',
+        answerFormat: 'text',
+        options: [],
+        correctAnswer: 'car parks',
+        evidence: 'leftover warm water is piped underneath pavements and car parks so that snow and ice melt automatically in winter',
+        explanation: 'Paragraph C: leftover warm water "is piped underneath pavements and car parks". Both words fit the two-word limit.'
+      },
+      {
+        id: 8,
+        groupId: 'notes',
+        questionText: "Super-heated ________ spins turbines to generate around a quarter of Iceland's electricity.",
+        questionType: 'note_completion',
+        answerFormat: 'text',
+        options: [],
+        correctAnswer: 'steam',
+        evidence: "Deep wells tap super-heated steam that spins turbines to generate around a quarter of the country's electricity",
+        explanation: 'Paragraph D: "Deep wells tap super-heated steam that spins turbines".'
+      },
+      {
+        id: 9,
+        groupId: 'notes',
+        questionText: 'Farmers heat glass ________ to grow tomatoes, cucumbers and strawberries.',
+        questionType: 'note_completion',
+        answerFormat: 'text',
+        options: [],
+        correctAnswer: 'greenhouses',
+        evidence: 'farmers channel underground heat into glass greenhouses so they can grow tomatoes, cucumbers, strawberries and flowers',
+        explanation: 'Paragraph D: farmers "channel underground heat into glass greenhouses". The gap requires the plural noun "greenhouses".'
+      },
+      {
+        id: 10,
+        groupId: 'mc',
+        questionText: 'Why does Iceland have such a large supply of natural underground heat?',
+        questionType: 'multiple_choice',
+        options: [
+          { letter: 'A', text: 'Its glaciers trap warm air beneath the snow.' },
+          { letter: 'B', text: "Two plates of the Earth's crust are pulling apart beneath it, bringing hot rock near the surface." },
+          { letter: 'C', text: 'Warm ocean currents heat the rock around its coastline.' },
+          { letter: 'D', text: 'Underground coal deposits have been burning for centuries.' }
+        ],
+        correctAnswer: 'B',
+        evidence: "two huge plates of the Earth's crust are slowly pulling apart, allowing molten rock to rise close to the surface",
+        explanation: 'Paragraph A explains that two plates of the Earth\'s crust "are slowly pulling apart, allowing molten rock to rise close to the surface", which heats sinking water.'
+      },
+      {
+        id: 11,
+        groupId: 'mc',
+        questionText: 'What was a problem in Reykjavik before geothermal heating became common?',
+        questionType: 'multiple_choice',
+        options: [
+          { letter: 'A', text: 'Water pipes broke every winter.' },
+          { letter: 'B', text: 'Nearby hot springs dried up in summer.' },
+          { letter: 'C', text: 'Burning coal and peat filled the air with smoke.' },
+          { letter: 'D', text: 'Schools and hospitals had to close in winter.' }
+        ],
+        correctAnswer: 'C',
+        evidence: 'most families burned imported coal or local peat to warm their homes, and the air in Reykjavik was often thick with smoke',
+        explanation: 'Paragraph B states that families burned coal or peat and "the air in Reykjavik was often thick with smoke".'
+      },
+      {
+        id: 12,
+        groupId: 'mc',
+        questionText: "Where does most of Iceland's electricity come from?",
+        questionType: 'multiple_choice',
+        options: [
+          { letter: 'A', text: 'rivers and waterfalls' },
+          { letter: 'B', text: 'geothermal steam wells' },
+          { letter: 'C', text: 'imported coal and oil' },
+          { letter: 'D', text: 'coastal wind farms' }
+        ],
+        correctAnswer: 'A',
+        evidence: "generate around a quarter of the country's electricity, while rivers and waterfalls provide the rest",
+        explanation: 'Paragraph D says geothermal steam generates "around a quarter" (25%) of Iceland\'s electricity, "while rivers and waterfalls provide the rest" (about 75%, i.e. most of it).'
+      },
+      {
+        id: 13,
+        groupId: 'mc',
+        questionText: 'Why do power companies often pump used water back into the rock?',
+        questionType: 'multiple_choice',
+        options: [
+          { letter: 'A', text: 'to remove the smell of sulphur from the steam' },
+          { letter: 'B', text: 'to cool down volcanic rock near towns' },
+          { letter: 'C', text: 'to stop rainwater from entering the wells' },
+          { letter: 'D', text: 'to stop underground pressure from dropping over time' }
+        ],
+        correctAnswer: 'D',
+        evidence: 'pump used water back into the rock in many areas so that underground pressure does not fall over time',
+        explanation: 'Paragraph E explains that companies pump used water back into the rock "so that underground pressure does not fall over time". "Fall" = "dropping".'
+      },
+      {
+        id: 14,
+        groupId: 'mc',
+        questionText: 'How can countries without volcanoes still make use of underground warmth?',
+        questionType: 'multiple_choice',
+        options: [
+          { letter: 'A', text: 'by importing hot water through pipelines from volcanic neighbours' },
+          { letter: 'B', text: 'by using ground-source heat pumps that draw mild heat from shallow soil' },
+          { letter: 'C', text: 'by building steam power stations next to deep lakes' },
+          { letter: 'D', text: 'by heating glass greenhouses with rainwater' }
+        ],
+        correctAnswer: 'B',
+        evidence: "ground-source heat pumps – which use milder warmth found just a few metres below ordinary soil – are allowing cooler, non-volcanic countries to tap a smaller share of the Earth's steady heat",
+        explanation: 'Paragraph F explains that "ground-source heat pumps – which use milder warmth found just a few metres below ordinary soil" allow non-volcanic countries to use Earth\'s warmth.'
+      }
+    ],
+    createdAt: new Date('2026-12-27')
   }
 ];
