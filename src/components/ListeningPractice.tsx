@@ -23,7 +23,8 @@ import {
   CheckCircle,
   FileText,
   BookPlus,
-  Award
+  Award,
+  History
 } from 'lucide-react';
 import {
   ListeningTest,
@@ -36,6 +37,9 @@ import {
   ListeningQuestionType
 } from '../types';
 import { useActivitySession, percent, optionLabel } from '../hooks/useActivitySession';
+import { computeResumeIndex } from '../services/quizProgressCore';
+import { getLocalListeningNotes, saveLocalListeningNotes } from '../services/quizProgressService';
+import { RestartTestBanner } from './RestartTestBanner';
 
 interface ListeningPracticeProps {
   isOpen: boolean;
@@ -49,6 +53,7 @@ interface ListeningPracticeProps {
   onResetProgress: (testId: string) => Promise<void>;
   onAddToVault?: (word: string, questionContext: string, sourceId: string, questionId: number) => void;
   vocabWordsInVault?: string[];
+  userId?: string | null;
 }
 
 type ViewMode = 'list' | 'test' | 'results' | 'stats';
@@ -65,7 +70,8 @@ export const ListeningPractice = ({
   getProgress,
   onResetProgress,
   onAddToVault,
-  vocabWordsInVault = []
+  vocabWordsInVault = [],
+  userId = null
 }: ListeningPracticeProps) => {
   const [params, setParams] = useSearchParams();
   const selectedTest = tests.find(test => test.id === params.get('test')) || null;
@@ -93,6 +99,7 @@ export const ListeningPractice = ({
   const [loadVersion, setLoadVersion] = useState(0);
   const busy = isSaving || progressLoading || Boolean(progressError);
   const [showTranscript, setShowTranscript] = useState(false);
+  const [resumedCount, setResumedCount] = useState(0);
 
 
   // Vocab vault state
@@ -141,16 +148,17 @@ export const ListeningPractice = ({
   useEffect(() => {
     setViewMode(selectedTest ? 'test' : 'list');
     setShowQuestions(false);
-    setNotes('');
+    setNotes(selectedTest ? getLocalListeningNotes(selectedTest.id, userId) : '');
     setSaveError('');
     setShowVocabOptions(null);
     setAudioPlayCount(0);
     setCurrentQuestionIndex(0);
     setCurrentAnswers(new Map());
+    setResumedCount(0);
     setShowTranscript(false);
     setDraftChoices(new Map());
     stopAudio();
-  }, [selectedTest?.id]);
+  }, [selectedTest?.id, userId]);
 
   // Reset state when modal closes
   useEffect(() => {
@@ -177,19 +185,29 @@ export const ListeningPractice = ({
           const progress = await getProgress(selectedTest.id);
           if (!isMounted) return;
           if (progress && progress.answers) {
-            setShowQuestions(true);
+            let answersMap: Map<number, ListeningAnswer>;
             if (progress.answers instanceof Map) {
-              setCurrentAnswers(new Map(progress.answers));
+              answersMap = new Map(progress.answers);
             } else {
-              const answersMap = new Map<number, ListeningAnswer>();
+              answersMap = new Map<number, ListeningAnswer>();
               Object.entries(progress.answers).forEach(([key, value]) => {
                 answersMap.set(parseInt(key), value as ListeningAnswer);
               });
-              setCurrentAnswers(answersMap);
             }
+            if (answersMap.size > 0) {
+              setShowQuestions(true);
+              const resumeIdx = computeResumeIndex(
+                selectedTest.questions.map(q => String(q.id)),
+                new Set(Array.from(answersMap.keys()).map(String))
+              );
+              setCurrentQuestionIndex(resumeIdx);
+            }
+            setCurrentAnswers(answersMap);
+            setResumedCount(answersMap.size);
             setAudioPlayCount(progress.audioPlayCount || 0);
           } else {
             setCurrentAnswers(new Map());
+            setResumedCount(0);
             setAudioPlayCount(0);
           }
           setDraftChoices(new Map());
@@ -341,8 +359,10 @@ export const ListeningPractice = ({
       setShowQuestions(false);
       setShowTranscript(false);
       setNotes('');
+      saveLocalListeningNotes(selectedTest.id, '', userId);
       setSaveError('');
       setCurrentAnswers(new Map());
+      setResumedCount(0);
       setCurrentQuestionIndex(0);
       setAudioPlayCount(0);
       stopAudio();
@@ -667,8 +687,37 @@ export const ListeningPractice = ({
 
               <div className="toefl-notes">
                 <label htmlFor="listening-notes">Dinleme notları</label>
-                <textarea id="listening-notes" value={notes} onChange={e => setNotes(e.target.value)} placeholder="Main idea, examples, speaker attitude..." rows={4} />
+                <textarea
+                  id="listening-notes"
+                  value={notes}
+                  onChange={e => {
+                    const nextNotes = e.target.value;
+                    setNotes(nextNotes);
+                    saveLocalListeningNotes(selectedTest.id, nextNotes, userId);
+                  }}
+                  placeholder="Main idea, examples, speaker attitude..."
+                  rows={4}
+                />
               </div>
+              {resumedCount > 0 && (
+                <div className="em-resume-banner" role="status">
+                  <div className="em-resume-banner-copy">
+                    <History size={16} />
+                    <span>
+                      <strong>Kaldığın yerden devam ediyorsun.</strong> Önceki çalışmandan{' '}
+                      <strong>{resumedCount}/{selectedTest.questions.length}</strong> soru korundu.
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="em-resume-banner-close"
+                    onClick={() => setResumedCount(0)}
+                    aria-label="Kapat"
+                  >
+                    <X size={15} />
+                  </button>
+                </div>
+              )}
               {!showQuestions && <div className="toefl-listen-first">
                 <h4>Önce dinleyin, sonra soruları cevaplayın.</h4>
                 <p>Ana fikre, örneklere ve konuşmacıların amacına odaklanın. Notlarınızı soruları cevaplarken kullanabilirsiniz.</p>
@@ -875,6 +924,14 @@ export const ListeningPractice = ({
                     </button>
                   )}
                 </div>
+
+                {currentProgress.answered > 0 && (
+                  <RestartTestBanner
+                    answeredCount={currentProgress.answered}
+                    disabled={busy}
+                    onRestart={handleReset}
+                  />
+                )}
               </div>
               </>}
             </div>
@@ -967,7 +1024,7 @@ export const ListeningPractice = ({
               <div className="results-actions">
                 <button className="action-btn secondary" onClick={handleReset}>
                   <RefreshCw size={18} />
-                  <span>Tekrar Dene</span>
+                  <span>Testi Sıfırdan Yeniden Başlat</span>
                 </button>
                 <button className="action-btn primary" onClick={handleBackToList}>
                   <List size={18} />

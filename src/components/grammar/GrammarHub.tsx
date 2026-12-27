@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Clock,
   Flame,
+  History,
   RotateCcw,
   Search,
   Sparkles,
@@ -16,6 +17,7 @@ import {
   X
 } from 'lucide-react';
 import { GRAMMAR_TRACKS } from '../../data/grammar/meta';
+import type { PersistedGrammarQuizSession } from '../../services/quizProgressCore';
 import {
   GrammarLesson,
   GrammarStudioStats,
@@ -30,6 +32,9 @@ interface GrammarHubProps {
   progressMap: Record<string, TopicProgress>;
   stats: GrammarStudioStats;
   recommendation: { topic: GrammarTopic; tier: 1 | 2 | 3; reasonTr: string };
+  unfinishedSessions?: PersistedGrammarQuizSession[];
+  unfinishedByTierKey?: Record<string, PersistedGrammarQuizSession>;
+  onResumeSession?: (session: PersistedGrammarQuizSession) => void;
   onSelectLesson: (topic: GrammarTopic) => void;
   onQuickStartQuiz: (topic: GrammarTopic, tier: 1 | 2 | 3) => void;
   onStartMistakeDrill: () => void;
@@ -42,6 +47,9 @@ export function GrammarHub({
   progressMap,
   stats,
   recommendation,
+  unfinishedSessions = [],
+  unfinishedByTierKey = {},
+  onResumeSession,
   onSelectLesson,
   onQuickStartQuiz,
   onStartMistakeDrill,
@@ -216,6 +224,54 @@ export function GrammarHub({
         </div>
       </section>
 
+      {/* Unfinished Quizzes Resume Section (Mixed Quizzes + Tier Quizzes) */}
+      {unfinishedSessions.length > 0 && onResumeSession && (
+        <section className="gs-unfinished-strip" aria-label="Yarım kalan quizler">
+          <div className="gs-unfinished-head">
+            <div className="gs-unfinished-title">
+              <History size={17} />
+              <h3>Yarım Kalan Quizlerin — Kaldığın Yerden Devam Et</h3>
+            </div>
+            <span className="gs-unfinished-count">{unfinishedSessions.length} devam eden</span>
+          </div>
+          <div className="gs-unfinished-grid">
+            {unfinishedSessions.slice(0, 6).map(saved => {
+              const answeredCount = Object.keys(saved.answers).length;
+              const totalCount = saved.exerciseIds.length || answeredCount;
+              const pct = totalCount > 0 ? Math.min(100, Math.round((answeredCount / totalCount) * 100)) : 0;
+              const kindLabel =
+                saved.kind === 'mixed'
+                  ? 'Karma Quiz'
+                  : saved.kind === 'mistake-drill'
+                  ? 'Hata Tekrarı'
+                  : `Kademe ${saved.tier || 1}`;
+              return (
+                <button
+                  key={saved.sessionKey}
+                  type="button"
+                  className="gs-unfinished-card"
+                  onClick={() => onResumeSession(saved)}
+                >
+                  <div className="gs-unfinished-card-top">
+                    <span className={`gs-unfinished-kind ${saved.kind}`}>{kindLabel}</span>
+                    <span className="gs-unfinished-progress-pill">
+                      {answeredCount}/{totalCount} soru
+                    </span>
+                  </div>
+                  <strong className="gs-unfinished-card-title">{saved.title}</strong>
+                  <div className="gs-mini-bar">
+                    <div className="gs-mini-bar-fill" style={{ width: `${pct}%` }} />
+                  </div>
+                  <span className="gs-unfinished-cta">
+                    Kaldığın Yerden Devam Et <ArrowRight size={14} />
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {/* Filter & Search Toolbar */}
       <div className="gs-toolbar">
         <div className="gs-track-pills" role="tablist" aria-label="Aşama filtreleri">
@@ -367,7 +423,12 @@ export function GrammarHub({
                         >
                           {([1, 2, 3] as const).map(tierNum => {
                             const tp = progress?.tiers[tierNum];
-                            const statusClass = tp?.mastered
+                            const draft = unfinishedByTierKey[`${lesson.topic}:${tierNum}`];
+                            const draftAnswered = draft ? Object.keys(draft.answers).length : 0;
+                            const draftTotal = draft?.exerciseIds.length || 9;
+                            const statusClass = draftAnswered > 0
+                              ? 'in-progress'
+                              : tp?.mastered
                               ? 'mastered'
                               : tp?.completed
                               ? 'completed'
@@ -381,13 +442,23 @@ export function GrammarHub({
                                 type="button"
                                 className={`gs-tier-chip ${statusClass}`}
                                 onClick={() => onQuickStartQuiz(lesson.topic, tierNum)}
-                                title={`Kademe ${tierNum} quiz'ine direkt başla`}
+                                title={
+                                  draftAnswered > 0
+                                    ? `Kademe ${tierNum}: Yarım kalan quiz'e devam et (${draftAnswered}/${draftTotal})`
+                                    : `Kademe ${tierNum} quiz'ine direkt başla`
+                                }
                               >
                                 <span className="gs-tier-chip-label">K{tierNum}</span>
                                 <span className="gs-tier-chip-score">
-                                  {tp ? `%${tp.bestScore}` : '—'}
+                                  {draftAnswered > 0
+                                    ? `${draftAnswered}/${draftTotal}`
+                                    : tp
+                                    ? `%${tp.bestScore}`
+                                    : '—'}
                                 </span>
-                                {tp?.mastered && <Star size={11} className="gs-star-icon" />}
+                                {draftAnswered === 0 && tp?.mastered && (
+                                  <Star size={11} className="gs-star-icon" />
+                                )}
                               </button>
                             );
                           })}

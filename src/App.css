@@ -10953,3 +10953,217 @@ select {
     }
   }
 }
+
+/* ===================================
+   Shared Auto-Resume & Big Restart Banner
+   =================================== */
+
+.em-resume-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  background: rgba(88, 166, 255, 0.12);
+  border: 1px solid rgba(88, 166, 255, 0.35);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.em-resume-banner-copy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.em-resume-banner-copy svg {
+  color: var(--accent-primary);
+  flex-shrink: 0;
+}
+
+.em-resume-banner-close {
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  padding: 4px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.em-resume-banner-close:hover {
+  background: rgba(128, 128, 128, 0.16);
+  color: var(--text-primary);
+}
+
+.em-restart-card {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--border-primary);
+}
+
+.em-restart-big-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  padding: 15px 22px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(248, 81, 73, 0.4);
+  background: var(--accent-red-bg);
+  color: var(--accent-red);
+  cursor: pointer;
+  transition: all 160ms ease;
+  text-align: left;
+  box-shadow: var(--shadow-sm);
+}
+
+.em-restart-big-btn:hover:not(:disabled) {
+  border-color: var(--accent-red);
+  background: rgba(248, 81, 73, 0.22);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.em-restart-big-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.em-restart-big-btn svg {
+  flex-shrink: 0;
+}
+
+.em-restart-big-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.em-restart-big-text strong {
+  font-size: 0.98rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.em-restart-big-text small {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.em-restart-confirm {
+  padding: 18px 20px;
+  border-radius: 14px;
+  background: var(--accent-red-bg);
+  border: 1.5px solid rgba(248, 81, 73, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.em-restart-confirm-copy {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  color: var(--text-primary);
+}
+
+.em-restart-confirm-copy svg {
+  color: var(--accent-red);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.em-restart-confirm-copy strong {
+  display: block;
+  font-size: 0.95rem;
+  margin-bottom: 3px;
+}
+
+.em-restart-confirm-copy p {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+.em-restart-confirm-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.em-restart-confirm-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 20px;
+  border-radius: 10px;
+  border: none;
+  background: #d9384a;
+  color: #ffffff;
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 150ms ease, transform 150ms ease;
+}
+
+.em-restart-confirm-danger:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.em-restart-confirm-cancel {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 11px 18px;
+  border-radius: 10px;
+  border: 1px solid var(--border-primary);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.em-restart-confirm-cancel:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+[data-theme="light"] .em-restart-big-btn {
+  background: #fdf0f3;
+  border-color: #f3cbd4;
+  color: #ab324c;
+}
+
+[data-theme="light"] .em-restart-big-btn:hover:not(:disabled) {
+  background: #fae2e8;
+  border-color: #ab324c;
+}
+
+[data-theme="light"] .em-restart-confirm {
+  background: #fdf0f3;
+  border-color: #f3cbd4;
+}
+
+[data-theme="light"] .em-restart-confirm-copy svg {
+  color: #ab324c;
+}
+
+[data-theme="light"] .em-resume-banner {
+  background: #eef4fe;
+  border-color: #c7d9fb;
+}
+
+[data-theme="light"] .em-resume-banner-copy svg {
+  color: #2c52b8;
+}

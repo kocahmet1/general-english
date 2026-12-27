@@ -18,6 +18,7 @@ import {
   Eye,
   CheckCircle,
   BookPlus,
+  History,
   Lightbulb
 } from 'lucide-react';
 import {
@@ -30,6 +31,8 @@ import {
   READING_QUESTION_TYPE_LABELS
 } from '../types';
 import { useActivitySession, percent } from '../hooks/useActivitySession';
+import { computeResumeIndex } from '../services/quizProgressCore';
+import { RestartTestBanner } from './RestartTestBanner';
 import {
   countAnswerWords,
   evaluateReadingAnswer,
@@ -81,6 +84,7 @@ export const ReadingComprehension = ({
   const [filterDifficulty, setFilterDifficulty] = useState<string>('all');
   const [filterFormat, setFilterFormat] = useState<'all' | 'ielts' | 'classic'>('all');
   const [showVocabOptions, setShowVocabOptions] = useState<number | null>(null);
+  const [resumedCount, setResumedCount] = useState<number>(0);
   // Typed answers for completion questions, kept until the student checks them.
   const [textDrafts, setTextDrafts] = useState<Record<number, string>>({});
   const passageTextRef = useRef<HTMLDivElement>(null);
@@ -124,6 +128,7 @@ export const ReadingComprehension = ({
     setViewMode(selectedPassage ? 'reading' : 'list');
     setCurrentQuestionIndex(0);
     setCurrentAnswers(new Map());
+    setResumedCount(0);
     setTextDrafts({});
   }, [selectedPassage?.id]);
 
@@ -146,17 +151,27 @@ export const ReadingComprehension = ({
           const progress = await getProgress(selectedPassage.id);
           if (!isMounted) return;
           if (progress && progress.answers) {
+            let answersMap: Map<number, ReadingAnswer>;
             if (progress.answers instanceof Map) {
-              setCurrentAnswers(new Map(progress.answers));
+              answersMap = new Map(progress.answers);
             } else {
-              const answersMap = new Map<number, ReadingAnswer>();
+              answersMap = new Map<number, ReadingAnswer>();
               Object.entries(progress.answers).forEach(([key, value]) => {
                 answersMap.set(parseInt(key), value as ReadingAnswer);
               });
-              setCurrentAnswers(answersMap);
+            }
+            setCurrentAnswers(answersMap);
+            setResumedCount(answersMap.size);
+            if (answersMap.size > 0) {
+              const resumeIdx = computeResumeIndex(
+                selectedPassage.questions.map(q => String(q.id)),
+                new Set(Array.from(answersMap.keys()).map(String))
+              );
+              setCurrentQuestionIndex(resumeIdx);
             }
           } else {
             setCurrentAnswers(new Map());
+            setResumedCount(0);
           }
         } catch (error) {
           console.error("Failed to fetch progress", error);
@@ -274,6 +289,7 @@ export const ReadingComprehension = ({
       await onResetProgress(selectedPassage.id);
       readingSession.restart();
       setCurrentAnswers(new Map());
+      setResumedCount(0);
       setTextDrafts({});
       setCurrentQuestionIndex(0);
       setViewMode('reading');
@@ -709,6 +725,26 @@ export const ReadingComprehension = ({
           {/* Reading View */}
           {viewMode === 'reading' && selectedPassage && currentQuestion && (
             <div className="reading-view">
+              {resumedCount > 0 && (
+                <div className="em-resume-banner" role="status">
+                  <div className="em-resume-banner-copy">
+                    <History size={16} />
+                    <span>
+                      <strong>Kaldığın yerden devam ediyorsun.</strong> Önceki çalışmandan{' '}
+                      <strong>{resumedCount}/{selectedPassage.questions.length}</strong> soru korundu.
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    className="em-resume-banner-close"
+                    onClick={() => setResumedCount(0)}
+                    aria-label="Kapat"
+                  >
+                    <X size={15} />
+                  </button>
+                </div>
+              )}
+
               {/* Progress Bar */}
               <div className="reading-progress-bar">
                 <div className="progress-info">
@@ -942,6 +978,13 @@ export const ReadingComprehension = ({
                       </button>
                     )}
                   </div>
+
+                  {currentProgress.answered > 0 && (
+                    <RestartTestBanner
+                      answeredCount={currentProgress.answered}
+                      onRestart={handleReset}
+                    />
+                  )}
                 </div>
               </div>
             </div>
@@ -1027,7 +1070,7 @@ export const ReadingComprehension = ({
               <div className="results-actions">
                 <button className="action-btn secondary" onClick={handleReset}>
                   <RefreshCw size={18} />
-                  <span>Tekrar Dene</span>
+                  <span>Testi Sıfırdan Yeniden Başlat</span>
                 </button>
                 <button className="action-btn primary" onClick={handleBackToList}>
                   <List size={18} />

@@ -200,9 +200,9 @@ export function GrammarResultsView({
               </button>
             )}
 
-            <button className="gs-secondary-btn" onClick={onRetryAll}>
-              <RotateCcw size={15} />
-              <span>Baştan Çöz</span>
+            <button className="gs-restart-results-btn" onClick={onRetryAll}>
+              <RotateCcw size={17} />
+              <span>Testi Sıfırdan Yeniden Başlat</span>
             </button>
 
             {onBackToLesson && (

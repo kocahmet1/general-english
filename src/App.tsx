@@ -65,8 +65,67 @@ import {
 import { sampleExamQuestions, sampleExamName, sampleExamDescription } from './data/sampleExam';
 import { useActivitySession, percent, optionLabel, type ActivitySnapshot } from './hooks/useActivitySession';
 import { saveActivity } from './services/activityLogService';
+import {
+  buildExamSessionKey,
+  createAttemptId,
+  deleteLocalIeltsListeningProgress,
+  deleteLocalListeningProgress,
+  deleteLocalReadingProgress,
+  getAllLocalListeningProgress,
+  getAllLocalReadingProgress,
+  getLocalExamProgressSession,
+  getLocalIeltsListeningProgress,
+  getLocalListeningProgress,
+  getLocalReadingProgress,
+  hydrateExamProgressSession,
+  PersistedExamAnswer,
+  PersistedExamSession,
+  reconcileExamSessions,
+  resetExamProgressSession,
+  saveExamProgressSession,
+  saveLocalIeltsListeningProgress,
+  saveLocalListeningProgress,
+  saveLocalReadingProgress
+} from './services/quizProgressService';
+import type { IeltsListeningProgress } from './types/ieltsListening';
 import './App.css';
 import './learning.css';
+
+function mapExamSessionToAnswers(session: PersistedExamSession | null): Map<number, UserAnswer> {
+  const map = new Map<number, UserAnswer>();
+  if (!session) return map;
+  for (const entry of Object.values(session.answers)) {
+    map.set(entry.questionId, {
+      questionId: entry.questionId,
+      selectedAnswer: entry.selectedAnswer,
+      isCorrect: entry.isCorrect,
+      isLoading: false,
+      explanation: entry.explanation,
+      grammarCategory: entry.grammarCategory as GrammarCategory | undefined,
+    });
+  }
+  return map;
+}
+
+function serializeExamAnswers(
+  answers: Map<number, UserAnswer>,
+  existing?: Record<string, PersistedExamAnswer>
+): Record<string, PersistedExamAnswer> {
+  const out: Record<string, PersistedExamAnswer> = {};
+  const nowIso = new Date().toISOString();
+  answers.forEach((ans, qId) => {
+    const prev = existing?.[String(qId)];
+    out[String(qId)] = {
+      questionId: qId,
+      selectedAnswer: ans.selectedAnswer,
+      isCorrect: ans.isCorrect,
+      ...(ans.explanation ? { explanation: ans.explanation } : {}),
+      ...(ans.grammarCategory ? { grammarCategory: ans.grammarCategory } : {}),
+      answeredAt: prev?.answeredAt || nowIso,
+    };
+  });
+  return out;
+}
 
 function App() {
   const location = useLocation();
@@ -90,9 +149,11 @@ function App() {
   const [exams, setExams] = useState<{ id: string; name: string; description?: string; questionCount: number }[]>([]);
   const [currentExam, setCurrentExam] = useState<Exam | null>(null);
   const [userAnswers, setUserAnswers] = useState<Map<number, UserAnswer>>(new Map());
+  const [examResumedCount, setExamResumedCount] = useState(0);
   const [isLoadingExams, setIsLoadingExams] = useState(true);
   const [isLoadingCurrentExam, setIsLoadingCurrentExam] = useState(false);
   const examRequestRef = useRef(0);
+  const examSessionRef = useRef<PersistedExamSession | null>(null);
 
   // Modal states
   const [showImportModal, setShowImportModal] = useState(false);
@@ -225,9 +286,11 @@ function App() {
       });
       setRecentMistakes([]);
       setWritingSubmissions([]);
-      setCompletedPassageIds([]);
+      const localReading = getAllLocalReadingProgress(null);
+      setCompletedPassageIds(localReading.filter(p => p.completedAt).map(p => p.passageId));
       setReadingStats({ totalPassagesCompleted: 0, totalQuestionsAnswered: 0, totalCorrect: 0, averageScore: 0, passagesByDifficulty: {} as Record<string, number>, questionTypePerformance: {} as any });
-      setCompletedListeningTestIds([]);
+      const localListening = getAllLocalListeningProgress(null);
+      setCompletedListeningTestIds(localListening.filter(p => p.completedAt).map(p => p.testId));
       setListeningStats({ totalTestsCompleted: 0, totalQuestionsAnswered: 0, totalCorrect: 0, averageScore: 0, testsBySection: {} as any, testsByDifficulty: {} as Record<string, number>, questionTypePerformance: {} as any });
     }
   }, [user]);
@@ -251,10 +314,51 @@ function App() {
       loadExam(selectedExamId, request);
     } else {
       setCurrentExam(null);
+      setUserAnswers(new Map());
+      setExamResumedCount(0);
+      examSessionRef.current = null;
       setIsLoadingCurrentExam(false);
     }
     return () => { examRequestRef.current += 1; };
   }, [selectedExamId]);
+
+  // Restore saved exam answers (local + cloud) whenever the active exam or user changes
+  useEffect(() => {
+    if (!currentExam) return;
+    let alive = true;
+    const uid = user?.uid ?? null;
+    const { session: local } = getLocalExamProgressSession(currentExam.id, uid);
+    const localMap = mapExamSessionToAnswers(local);
+    examSessionRef.current = local;
+    setUserAnswers(localMap);
+    setExamResumedCount(localMap.size);
+    loggedExamAnswers.current = localMap.size;
+
+    if (uid) {
+      hydrateExamProgressSession(currentExam.id, uid).then(cloudOrMerged => {
+        if (!alive) return;
+        const reconciled = reconcileExamSessions(examSessionRef.current, cloudOrMerged);
+        const reconciledMap = mapExamSessionToAnswers(reconciled);
+        const prevCount = examSessionRef.current
+          ? Object.keys(examSessionRef.current.answers).length
+          : 0;
+        if (
+          reconciled &&
+          (reconciled.attemptId !== examSessionRef.current?.attemptId ||
+            reconciledMap.size !== prevCount)
+        ) {
+          examSessionRef.current = reconciled;
+          setUserAnswers(reconciledMap);
+          setExamResumedCount(reconciledMap.size);
+          loggedExamAnswers.current = reconciledMap.size;
+        }
+      });
+    }
+
+    return () => {
+      alive = false;
+    };
+  }, [currentExam?.id, user?.uid]);
 
   const loadExams = async () => {
     setIsLoadingExams(true);
@@ -338,6 +442,26 @@ function App() {
     }
   };
 
+  const persistExamAnswers = useCallback(
+    (examId: string, answers: Map<number, UserAnswer>) => {
+      const nowIso = new Date().toISOString();
+      const prev = examSessionRef.current;
+      const nextSession: PersistedExamSession = {
+        version: 1,
+        kind: 'exam',
+        sessionKey: buildExamSessionKey(examId),
+        examId,
+        attemptId: prev?.examId === examId ? prev.attemptId : createAttemptId(),
+        answers: serializeExamAnswers(answers, prev?.examId === examId ? prev.answers : undefined),
+        startedAt: prev?.examId === examId ? prev.startedAt : nowIso,
+        updatedAt: nowIso,
+      };
+      examSessionRef.current = nextSession;
+      void saveExamProgressSession(nextSession, user?.uid ?? null);
+    },
+    [user?.uid]
+  );
+
   const handleAnswer = useCallback(async (questionId: number, selectedAnswer: string) => {
     if (!currentExam) return;
 
@@ -346,10 +470,16 @@ function App() {
 
     const isCorrect = selectedAnswer === question.correctAnswer;
 
-    // Update answer statistics
-    await updateAnswerStats(isCorrect);
+    // Update answer statistics when signed in (never block guests from answering)
+    if (user) {
+      try {
+        await updateAnswerStats(isCorrect);
+      } catch (error) {
+        console.warn('Could not update answer stats:', error);
+      }
+    }
 
-    // Set initial answer state
+    // Set initial answer state and persist immediately
     setUserAnswers(prev => {
       const newAnswers = new Map(prev);
       newAnswers.set(questionId, {
@@ -361,6 +491,7 @@ function App() {
           'OpenAI sunucuda yapılandırılmamış. Açıklama almak için Render ortam değişkenlerine OPENAI_API_KEY ekleyin.' :
           undefined
       });
+      persistExamAnswers(currentExam.id, newAnswers);
       return newAnswers;
     });
 
@@ -369,19 +500,22 @@ function App() {
       try {
         const response = await getExplanation(question, selectedAnswer, question.correctAnswer);
 
-        // Track the mistake with the grammar category
-        await addMistakeRecord(
-          currentExam.id,
-          questionId,
-          question.questionText,
-          selectedAnswer,
-          question.correctAnswer,
-          response.grammarCategory,
-          question.difficulty
-        );
-
-        // Reload performance data after tracking mistake
-        await loadPerformanceData();
+        if (user) {
+          try {
+            await addMistakeRecord(
+              currentExam.id,
+              questionId,
+              question.questionText,
+              selectedAnswer,
+              question.correctAnswer,
+              response.grammarCategory,
+              question.difficulty
+            );
+            await loadPerformanceData();
+          } catch (error) {
+            console.warn('Could not record mistake:', error);
+          }
+        }
 
         setUserAnswers(prev => {
           const newAnswers = new Map(prev);
@@ -393,6 +527,7 @@ function App() {
               explanation: response.explanation,
               grammarCategory: response.grammarCategory
             });
+            persistExamAnswers(currentExam.id, newAnswers);
           }
           return newAnswers;
         });
@@ -407,27 +542,33 @@ function App() {
               isLoading: false,
               explanation: 'Açıklama yüklenirken bir hata oluştu. Lütfen tekrar deneyin.'
             });
+            persistExamAnswers(currentExam.id, newAnswers);
           }
           return newAnswers;
         });
       }
     } else if (!isCorrect && !openAIConfigured) {
-      // Track mistake even without OpenAI, using 'other' as category
-      await addMistakeRecord(
-        currentExam.id,
-        questionId,
-        question.questionText,
-        selectedAnswer,
-        question.correctAnswer,
-        'other',
-        question.difficulty
-      );
-      loadPerformanceData();
-    } else {
+      if (user) {
+        try {
+          await addMistakeRecord(
+            currentExam.id,
+            questionId,
+            question.questionText,
+            selectedAnswer,
+            question.correctAnswer,
+            'other',
+            question.difficulty
+          );
+          await loadPerformanceData();
+        } catch (error) {
+          console.warn('Could not record mistake:', error);
+        }
+      }
+    } else if (user) {
       // Correct answer - just reload stats
-      loadPerformanceData();
+      void loadPerformanceData();
     }
-  }, [currentExam, openAIConfigured]);
+  }, [currentExam, openAIConfigured, user, persistExamAnswers]);
 
   const handleImportExam = async (
     name: string,
@@ -521,8 +662,15 @@ function App() {
     }
   };
 
-  const handleResetExam = () => {
+  const handleResetExam = async () => {
     setUserAnswers(new Map());
+    setExamResumedCount(0);
+    if (currentExam) {
+      const fresh = await resetExamProgressSession(currentExam.id, user?.uid ?? null);
+      examSessionRef.current = fresh;
+    } else {
+      examSessionRef.current = null;
+    }
     // Answering again after a reset is a new attempt.
     examSession.restart();
     loggedExamAnswers.current = 0;
@@ -640,16 +788,51 @@ function App() {
 
   // Reading Comprehension Functions
   const loadReadingData = async () => {
-    if (!user) return;
+    const uid = user?.uid ?? null;
+    const localCompleted = getAllLocalReadingProgress(uid)
+      .filter(p => p.completedAt)
+      .map(p => p.passageId);
+
+    if (!user) {
+      setCompletedPassageIds(localCompleted);
+      return;
+    }
     try {
       const stats = await getReadingStats();
       setReadingStats(stats);
       const allProg = await getAllReadingProgress();
-      setCompletedPassageIds(allProg.filter(p => p.completedAt).map(p => p.passageId));
+      const cloudCompleted = allProg.filter(p => p.completedAt).map(p => p.passageId);
+      setCompletedPassageIds(Array.from(new Set([...cloudCompleted, ...localCompleted])));
     } catch (e) {
       console.error(e);
+      setCompletedPassageIds(localCompleted);
     }
   };
+
+  const handleGetReadingProgress = useCallback(async (passageId: string): Promise<ReadingProgress | null> => {
+    const uid = user?.uid ?? null;
+    if (!uid) return getLocalReadingProgress(passageId, null);
+
+    try {
+      const cloud = await getReadingProgress(passageId);
+      if (cloud) {
+        saveLocalReadingProgress(cloud, uid);
+        return cloud;
+      }
+      // Only migrate work started while signed out (guest); never resurrect a deleted uid cache.
+      const guest = getLocalReadingProgress(passageId, null);
+      if (guest) {
+        void saveReadingProgress(guest).catch(err => console.warn('Could not sync reading progress:', err));
+        saveLocalReadingProgress(guest, uid);
+        return guest;
+      }
+      deleteLocalReadingProgress(passageId, uid);
+      return null;
+    } catch (error) {
+      console.warn('Could not load cloud reading progress, using local:', error);
+      return getLocalReadingProgress(passageId, uid);
+    }
+  }, [user?.uid]);
 
   const handleAnswerReadingQuestion = async (
     passageId: string,
@@ -658,8 +841,9 @@ function App() {
     isCorrect: boolean,
     _questionType: string
   ) => {
+    const uid = user?.uid ?? null;
     // Get or create progress for this passage
-    let progress = await getReadingProgress(passageId);
+    let progress = await handleGetReadingProgress(passageId);
 
     if (!progress) {
       progress = {
@@ -681,12 +865,20 @@ function App() {
     });
 
     progress.answers = answersMap;
-    await saveReadingProgress(progress);
+    saveLocalReadingProgress(progress, uid);
+    if (user) {
+      try {
+        await saveReadingProgress(progress);
+      } catch (error) {
+        console.warn('Could not sync reading answer to cloud:', error);
+      }
+    }
   };
 
   const handleCompleteReadingPassage = async (passageId: string, score: number, difficulty: string) => {
+    const uid = user?.uid ?? null;
     // Update progress with completion
-    const progress = await getReadingProgress(passageId);
+    const progress = await handleGetReadingProgress(passageId);
     if (progress) {
       const answersMap = progress.answers instanceof Map
         ? progress.answers
@@ -709,45 +901,89 @@ function App() {
         });
       }
 
-      await saveReadingProgress({
+      const completedProgress: ReadingProgress = {
         ...progress,
         answers: answersMap,
         completedAt: new Date(),
         score
-      });
+      };
 
-      // Update stats
-      await updateReadingStats(
-        true,
-        difficulty,
-        answersMap.size,
-        Array.from(answersMap.values()).filter(a => a.isCorrect).length,
-        questionTypeResults
-      );
+      saveLocalReadingProgress(completedProgress, uid);
+
+      if (user) {
+        try {
+          await saveReadingProgress(completedProgress);
+          await updateReadingStats(
+            true,
+            difficulty,
+            answersMap.size,
+            Array.from(answersMap.values()).filter(a => a.isCorrect).length,
+            questionTypeResults
+          );
+        } catch (error) {
+          console.warn('Could not sync completed reading passage:', error);
+        }
+      }
 
       await loadReadingData();
     }
   };
 
-  const handleGetReadingProgress = useCallback(async (passageId: string): Promise<ReadingProgress | null> => {
-    return await getReadingProgress(passageId);
-  }, []);
-
   const handleResetReadingProgress = async (passageId: string) => {
-    await deleteReadingProgress(passageId);
+    const uid = user?.uid ?? null;
+    deleteLocalReadingProgress(passageId, uid);
+    if (user) {
+      await deleteReadingProgress(passageId);
+    }
     await loadReadingData();
   };
 
   // Listening Practice Functions
   const loadListeningData = async () => {
-    if (!user) return;
+    const uid = user?.uid ?? null;
+    const localCompleted = getAllLocalListeningProgress(uid)
+      .filter(p => p.completedAt)
+      .map(p => p.testId);
+
+    if (!user) {
+      setCompletedListeningTestIds(localCompleted);
+      return;
+    }
     try {
       const stats = await getListeningStats();
       setListeningStats(stats);
       const allProg = await getAllListeningProgress();
-      setCompletedListeningTestIds(allProg.filter(p => p.completedAt).map(p => p.testId));
-    } catch (e) { console.error(e); }
+      const cloudCompleted = allProg.filter(p => p.completedAt).map(p => p.testId);
+      setCompletedListeningTestIds(Array.from(new Set([...cloudCompleted, ...localCompleted])));
+    } catch (e) {
+      console.error(e);
+      setCompletedListeningTestIds(localCompleted);
+    }
   };
+
+  const handleGetListeningProgress = useCallback(async (testId: string): Promise<ListeningProgress | null> => {
+    const uid = user?.uid ?? null;
+    if (!uid) return getLocalListeningProgress(testId, null);
+
+    try {
+      const cloud = await getListeningProgress(testId);
+      if (cloud) {
+        saveLocalListeningProgress(cloud, uid);
+        return cloud;
+      }
+      const guest = getLocalListeningProgress(testId, null);
+      if (guest) {
+        void saveListeningProgress(guest).catch(err => console.warn('Could not sync listening progress:', err));
+        saveLocalListeningProgress(guest, uid);
+        return guest;
+      }
+      deleteLocalListeningProgress(testId, uid);
+      return null;
+    } catch (error) {
+      console.warn('Could not load cloud listening progress, using local:', error);
+      return getLocalListeningProgress(testId, uid);
+    }
+  }, [user?.uid]);
 
   const handleAnswerListeningQuestion = async (
     testId: string,
@@ -756,8 +992,9 @@ function App() {
     isCorrect: boolean,
     _questionType: string
   ) => {
+    const uid = user?.uid ?? null;
     // Get or create progress for this test
-    let progress = await getListeningProgress(testId);
+    let progress = await handleGetListeningProgress(testId);
 
     if (!progress) {
       progress = {
@@ -780,32 +1017,83 @@ function App() {
     });
 
     progress.answers = answersMap;
-    await saveListeningProgress(progress);
+    saveLocalListeningProgress(progress, uid);
+    if (user) {
+      await saveListeningProgress(progress);
+    }
   };
 
   const handleCompleteListeningTest = async (
     testId: string,
-    _score: number,
+    score: number,
     section: ListeningPassageType,
     difficulty: string,
     questionTypeResults: Record<ListeningQuestionType, { correct: number; total: number }>,
     audioPlayCount: number
   ) => {
-    const progress = await getListeningProgress(testId);
+    const uid = user?.uid ?? null;
+    const progress = await handleGetListeningProgress(testId);
     if (!progress) throw new Error('Listening progress not found.');
     const answers = progress.answers instanceof Map ? Array.from(progress.answers.values()) : Object.values(progress.answers);
-    await updateListeningStats(testId, section, difficulty, answers.length, answers.filter(a => a.isCorrect).length, questionTypeResults, audioPlayCount);
+    saveLocalListeningProgress(
+      { ...progress, completedAt: new Date(), score, audioPlayCount },
+      uid
+    );
+    if (user) {
+      await updateListeningStats(testId, section, difficulty, answers.length, answers.filter(a => a.isCorrect).length, questionTypeResults, audioPlayCount);
+    }
     await loadListeningData();
   };
-
-  const handleGetListeningProgress = useCallback(async (testId: string): Promise<ListeningProgress | null> => {
-    return await getListeningProgress(testId);
-  }, []);
 
   const handleResetListeningProgress = async (testId: string) => {
-    await deleteListeningProgress(testId);
+    const uid = user?.uid ?? null;
+    deleteLocalListeningProgress(testId, uid);
+    if (user) {
+      await deleteListeningProgress(testId);
+    }
     await loadListeningData();
   };
+
+  // IELTS Listening Persistence (Signed-in Firestore + Guest/Offline Local)
+  const handleGetIeltsListeningProgress = useCallback(async (testId: string): Promise<IeltsListeningProgress | null> => {
+    const uid = user?.uid ?? null;
+    if (!uid) return getLocalIeltsListeningProgress(testId, null);
+
+    try {
+      const cloud = await getIeltsListeningProgress(testId);
+      if (cloud) {
+        saveLocalIeltsListeningProgress(cloud, uid);
+        return cloud;
+      }
+      const guest = getLocalIeltsListeningProgress(testId, null);
+      if (guest) {
+        void saveIeltsListeningProgress(guest).catch(err => console.warn('Could not sync IELTS progress:', err));
+        saveLocalIeltsListeningProgress(guest, uid);
+        return guest;
+      }
+      deleteLocalIeltsListeningProgress(testId, uid);
+      return null;
+    } catch (error) {
+      console.warn('Could not load cloud IELTS listening progress, using local:', error);
+      return getLocalIeltsListeningProgress(testId, uid);
+    }
+  }, [user?.uid]);
+
+  const handleSaveIeltsListeningProgress = useCallback(async (progress: IeltsListeningProgress): Promise<void> => {
+    const uid = user?.uid ?? null;
+    saveLocalIeltsListeningProgress(progress, uid);
+    if (uid) {
+      await saveIeltsListeningProgress(progress);
+    }
+  }, [user?.uid]);
+
+  const handleResetIeltsListeningProgress = useCallback(async (testId: string): Promise<void> => {
+    const uid = user?.uid ?? null;
+    deleteLocalIeltsListeningProgress(testId, uid);
+    if (uid) {
+      await deleteListeningProgress(testId);
+    }
+  }, [user?.uid]);
 
   const handleLoadSampleExam = async () => {
     try {
@@ -890,7 +1178,7 @@ function App() {
           </aside>
           <div className="exam-page-content">
             {isLoadingCurrentExam ? <div className="loading-state" role="status"><div className="spinner-large" /><p>Sınav yükleniyor...</p></div> : currentExam ? <ExamView
-              exam={currentExam} userAnswers={userAnswers} onAnswer={handleAnswer} onAddToVault={handleAddToVault} onResetExam={handleResetExam} vocabWordsInVault={vocabWordsInVault}
+              exam={currentExam} userAnswers={userAnswers} resumedCount={examResumedCount} onAnswer={handleAnswer} onAddToVault={handleAddToVault} onResetExam={handleResetExam} vocabWordsInVault={vocabWordsInVault}
             /> : null}
           </div>
         </div>
@@ -906,17 +1194,19 @@ function App() {
           key={user?.uid ?? 'guest'}
           tests={ieltsListeningTests}
           audio={ieltsListeningAudio}
-          canSave={Boolean(user)}
+          canSave={true}
+          localOnlyNote={!user}
           draftKey={user?.uid ?? 'guest'}
-          loadProgress={getIeltsListeningProgress}
-          saveProgress={saveIeltsListeningProgress}
-          resetProgress={deleteListeningProgress}
+          loadProgress={handleGetIeltsListeningProgress}
+          saveProgress={handleSaveIeltsListeningProgress}
+          resetProgress={handleResetIeltsListeningProgress}
           onClose={goHome}
         />)}
-      {page === '/listening/toefl' && <ListeningPractice isOpen onClose={goHome} tests={listeningTests} completedTestIds={completedListeningTestIds} stats={listeningStats} onAnswerQuestion={handleAnswerListeningQuestion} onCompleteTest={handleCompleteListeningTest} getProgress={handleGetListeningProgress} onResetProgress={handleResetListeningProgress} onAddToVault={handleAddToVaultGeneric} vocabWordsInVault={vocabWordsInVault} />}
+      {page === '/listening/toefl' && <ListeningPractice isOpen onClose={goHome} tests={listeningTests} completedTestIds={completedListeningTestIds} stats={listeningStats} onAnswerQuestion={handleAnswerListeningQuestion} onCompleteTest={handleCompleteListeningTest} getProgress={handleGetListeningProgress} onResetProgress={handleResetListeningProgress} onAddToVault={handleAddToVaultGeneric} vocabWordsInVault={vocabWordsInVault} userId={user?.uid ?? null} />}
       {page === '/grammar' && (
         <GrammarStudio
           isLoggedIn={Boolean(user)}
+          userId={user?.uid ?? null}
           vocabWordsInVault={vocabWordsInVault}
           onAddToVault={handleAddToVaultGeneric}
           onPerformanceUpdated={loadPerformanceData}
@@ -926,12 +1216,13 @@ function App() {
       {page === '/grammar/mixed' && (
         <MixedGrammarQuizPage
           isLoggedIn={Boolean(user)}
+          userId={user?.uid ?? null}
           vocabWordsInVault={vocabWordsInVault}
           onAddToVault={handleAddToVaultGeneric}
           onPerformanceUpdated={loadPerformanceData}
         />
       )}
-      {page === '/sentence-lab' && <SentenceLab isOpen onClose={goHome} />}
+      {page === '/sentence-lab' && <SentenceLab isOpen onClose={goHome} userId={user?.uid ?? null} />}
       {!validPages.includes(page) && <Navigate to="/" replace />}
       <ImportExamModal isOpen={showImportModal} onClose={() => setShowImportModal(false)} onImport={handleImportExam} />
       <AuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} initialMode={authMode} />
